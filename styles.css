@@ -131,7 +131,7 @@ body {
 }
 
 .site-nav__logo {
-  font-family: var(--font-display);
+  font-family: 'Safira March';
   font-size: clamp(1.5rem, 2.2vw, 1.85rem);
   color: var(--wine);
   letter-spacing: 0.05em;

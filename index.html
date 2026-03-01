@@ -39,13 +39,19 @@
 
   <!-- Hero Section -->
   <section class="hero" aria-label="Wedding hero image">
-    <img
-      src="images/1.png"
-      alt="Jillian and Matt — September 25, 2026 — Lyons, Colorado"
-      width="1600"
-      height="500"
-      class="hero__img fade-in"
-    >
+    <picture>
+      <source media="(max-width: 768px)" srcset="images/1-mobile.png" width="800" height="300">
+      <img
+        src="images/1.png"
+        alt="Jillian and Matt — September 25, 2026 — Lyons, Colorado"
+        width="1600"
+        height="600"
+        sizes="(max-width: 768px) 100vw, 960px"
+        fetchpriority="high"
+        decoding="async"
+        class="hero__img fade-in"
+      >
+    </picture>
   </section>
 
   <!-- Floral Divider (drop your image as images/divider.png) -->
@@ -123,14 +129,19 @@
 
   <!-- Footer Hero -->
   <section class="footer-hero" aria-label="Kaia the dog">
-    <img
-      src="images/2.png"
-      alt="Kaia the dog — Still have questions? Check back for more details or email jillianmattco@gmail.com"
-      width="1600"
-      height="500"
-      loading="lazy"
-      class="footer-hero__img"
-    >
+    <picture>
+      <source media="(max-width: 768px)" srcset="images/2-mobile.png" width="800" height="300">
+      <img
+        src="images/2.png"
+        alt="Kaia the dog — Still have questions? Check back for more details or email jillianmattco@gmail.com"
+        width="1600"
+        height="600"
+        sizes="(max-width: 768px) 100vw, 960px"
+        loading="lazy"
+        decoding="async"
+        class="footer-hero__img"
+      >
+    </picture>
   </section>
 
   <!-- Footer -->
