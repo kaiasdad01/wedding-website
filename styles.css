@@ -112,7 +112,7 @@ body {
 .site-nav__link {
   position: absolute;
   left: 0;
-  font-family: var(--font-body);
+  font-family: 'Halimum';
   font-size: clamp(0.95rem, 1.2vw, 1.05rem);
   font-weight: 400;
   color: var(--wine);
@@ -131,7 +131,7 @@ body {
 }
 
 .site-nav__logo {
-  font-family: 'Safira March';
+  font-family: 'Halimum';
   font-size: clamp(1.5rem, 2.2vw, 1.85rem);
   color: var(--wine);
   letter-spacing: 0.05em;
