@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SkipLink from '../components/SkipLink.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Hero from '../components/Hero.astro';
+import FloralDivider from '../components/FloralDivider.astro';
+import EventsSection from '../components/EventsSection.astro';
+import FooterHero from '../components/FooterHero.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import PaperTexture from '../components/PaperTexture.astro';
+---
+<BaseLayout>
+  <SkipLink />
+  <SiteHeader />
+  <main id="main">
+    <Hero />
+    <FloralDivider />
+    <EventsSection />
+    <FooterHero />
+  </main>
+  <SiteFooter />
+  <PaperTexture />
+</BaseLayout>
