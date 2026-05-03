@@ -23,4 +23,6 @@ export const site = {
     emailIntro: "If you're not feeling patient, email my parents -",
   },
   builtBy: "Website Created by Kaia",
+  rsvpUrl: undefined as string | undefined,
+  rsvpDeadline: "July 15, 2026",
 } as const;

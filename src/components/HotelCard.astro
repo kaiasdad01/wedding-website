@@ -1,0 +1,207 @@
+---
+interface Props {
+  order: number;
+  name: string;
+  tag: string;
+  rate: string;
+  address: string;
+  walkability: string;
+  blockCode: string;
+  blockSize: number;
+  holdUntil: string;
+  bookingUrl: string;
+  photo?: string;
+  delayMs?: number;
+}
+
+const {
+  name,
+  tag,
+  rate,
+  address,
+  walkability,
+  blockCode,
+  holdUntil,
+  bookingUrl,
+  delayMs = 0,
+} = Astro.props;
+
+const holdDate = new Date(`${holdUntil}T12:00:00`).toLocaleDateString('en-US', {
+  month: 'long',
+  day: 'numeric',
+});
+---
+<article class="hotel-card" style={`--delay: ${delayMs}ms`}>
+  <div class="hotel-card__photo" aria-hidden="true">
+    <span class="hotel-card__photo-text">Photo coming soon</span>
+  </div>
+
+  <p class="hotel-card__tag">{tag}</p>
+  <h3 class="hotel-card__name">{name}</h3>
+  <span class="hotel-card__divider" aria-hidden="true"></span>
+
+  <p class="hotel-card__address">{address}</p>
+  <p class="hotel-card__walk">{walkability}</p>
+  <p class="hotel-card__rate">{rate}</p>
+
+  <p class="hotel-card__meta">
+    Block code: {blockCode} · Hold until {holdDate}
+  </p>
+
+  <a
+    class="wf-btn wf-btn--solid hotel-card__cta"
+    href={bookingUrl}
+    target="_blank"
+    rel="noopener"
+  >
+    Book with group rate →
+  </a>
+</article>
+
+<style>
+  .hotel-card {
+    border: 1px solid var(--sage);
+    padding: var(--space-md) var(--space-sm);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+
+  .hotel-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--terracotta);
+  }
+
+  .hotel-card__photo {
+    aspect-ratio: 16 / 10;
+    width: 100%;
+    border: 1px solid var(--sage);
+    background: var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--space-sm);
+  }
+
+  .hotel-card__photo-text {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--sage);
+    font-size: clamp(1rem, 1.2vw, 1.1rem);
+    letter-spacing: 0.03em;
+  }
+
+  .hotel-card__tag {
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: clamp(1.05rem, 1.4vw, 1.15rem);
+    color: var(--sage);
+    letter-spacing: 0.03em;
+    margin-bottom: var(--space-xs);
+  }
+
+  .hotel-card__name {
+    font-family: var(--font-display);
+    font-weight: normal;
+    font-size: clamp(1.6rem, 2.5vw, 2rem);
+    color: var(--wine);
+    text-transform: uppercase;
+    line-height: 1.3;
+    margin-bottom: var(--space-xs);
+  }
+
+  .hotel-card__divider {
+    width: 30px;
+    height: 1px;
+    background: var(--terracotta);
+    opacity: 0.4;
+    margin: var(--space-xs) auto var(--space-sm);
+  }
+
+  .hotel-card__address {
+    font-family: var(--font-body);
+    font-size: clamp(1.05rem, 1.3vw, 1.15rem);
+    color: var(--wine);
+    line-height: 1.5;
+    margin-bottom: var(--space-xs);
+  }
+
+  .hotel-card__walk {
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: clamp(1rem, 1.2vw, 1.1rem);
+    color: var(--sage);
+    line-height: 1.5;
+    margin-bottom: var(--space-sm);
+  }
+
+  .hotel-card__rate {
+    font-family: var(--font-display);
+    font-weight: normal;
+    font-size: clamp(1.6rem, 2.5vw, 2rem);
+    color: var(--wine);
+    letter-spacing: 0.02em;
+    margin-bottom: var(--space-xs);
+  }
+
+  .hotel-card__meta {
+    font-family: var(--font-body);
+    font-size: clamp(1.05rem, 1.3vw, 1.15rem);
+    color: var(--wine);
+    line-height: 1.5;
+    margin-bottom: var(--space-md);
+  }
+
+  .hotel-card__cta {
+    align-self: center;
+    margin-top: auto;
+  }
+
+  .wf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 1.2vw, 1.05rem);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.7rem 1.6rem;
+    border: 1px solid var(--wine);
+    background: transparent;
+    color: var(--wine);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .wf-btn:hover {
+    background: var(--wine);
+    color: var(--cream);
+  }
+
+  .wf-btn--solid {
+    background: var(--wine);
+    color: var(--cream);
+  }
+
+  .wf-btn--solid:hover {
+    background: #2a1a1d;
+  }
+
+  .wf-btn:focus-visible {
+    outline: 2px solid var(--terracotta);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hotel-card {
+      animation: cardFadeIn 0.6s ease-out var(--delay, 0ms) both;
+    }
+  }
+
+  @keyframes cardFadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>

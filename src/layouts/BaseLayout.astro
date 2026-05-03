@@ -6,9 +6,13 @@ import '../styles/global.css';
 
 interface Props {
   title?: string;
+  description?: string;
 }
 
-const { title = `${site.names} | ${site.longDate}` } = Astro.props;
+const {
+  title = `${site.names} | ${site.longDate}`,
+  description = site.description,
+} = Astro.props;
 const ogImage = new URL('/og-image.jpg', Astro.site).toString();
 ---
 <!doctype html>
@@ -17,16 +21,16 @@ const ogImage = new URL('/og-image.jpg', Astro.site).toString();
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
-    <meta name="description" content={site.description} />
+    <meta name="description" content={description} />
 
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={site.description} />
+    <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:type" content="website" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={site.description} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
