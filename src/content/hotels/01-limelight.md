@@ -1,13 +1,7 @@
 ---
 order: 1
 name: Limelight Boulder
-tag: Welcome Party home base
-rate: $329 / night
-address: 2070 Broadway, Boulder, CO
-walkability: Walk to Pearl Street · 35 min to ceremony
-blockCode: JMWED
-blockSize: 25
-holdUntil: "2026-08-04"
+address: 2901 Pearl St, Boulder, CO
 bookingUrl: https://example.com/placeholder
 ---
 

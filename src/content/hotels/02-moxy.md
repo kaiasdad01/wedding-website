@@ -1,13 +1,7 @@
 ---
 order: 2
 name: Moxy Boulder
-tag: Closer to nightlife & Pearl Street
-rate: $249 / night
 address: 2901 Pearl St, Boulder, CO
-walkability: On Pearl · 40 min to ceremony
-blockCode: JMWED
-blockSize: 20
-holdUntil: "2026-08-04"
 bookingUrl: https://example.com/placeholder
 ---
 

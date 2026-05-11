@@ -19,13 +19,7 @@ const hotels = defineCollection({
   schema: z.object({
     order: z.number(),
     name: z.string(),
-    tag: z.string(),
-    rate: z.string(),
     address: z.string(),
-    walkability: z.string(),
-    blockCode: z.string(),
-    blockSize: z.number(),
-    holdUntil: z.string(),
     bookingUrl: z.string(),
     photo: z.string().optional(),
   }),
