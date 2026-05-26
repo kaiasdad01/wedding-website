@@ -3,12 +3,13 @@ import { site } from '../data/site';
 ---
 <header class="site-header">
   <nav class="site-nav" aria-label="Primary">
-    <a href="#" class="site-nav__logo" aria-label={`${site.names} — home`}>
+    <a href="/" class="site-nav__logo" aria-label={`${site.names} — home`}>
       {site.monogram}
     </a>
     <ul class="site-nav__links">
-      <li><a href="#events" class="site-nav__link">The Weekend</a></li>
-      {/* TODO: future links — <li><a href="#travel">Travel</a></li> <li><a href="#rsvp">RSVP</a></li> <li><a href="#faq">FAQ</a></li> */}
+      <li><a href="/#events" class="site-nav__link">The Weekend</a></li>
+      <li><a href="/boulder" class="site-nav__link">Boulder</a></li>
+      {/* TODO: future links — <li><a href="/stay">Stay</a></li> <li><a href="/rsvp">RSVP</a></li> <li><a href="/faq">FAQ</a></li> */}
     </ul>
   </nav>
 </header>

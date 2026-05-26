@@ -1,0 +1,74 @@
+---
+import FloralDivider from './FloralDivider.astro';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  intro?: string;
+}
+
+const { eyebrow, title, intro } = Astro.props;
+---
+<section class="page-hero" aria-labelledby="page-hero-title">
+  <p class="page-hero__eyebrow">{eyebrow}</p>
+  <h1 class="page-hero__title" id="page-hero-title">{title}</h1>
+  {intro && <p class="page-hero__intro">{intro}</p>}
+  <FloralDivider />
+</section>
+
+<style>
+  .page-hero {
+    text-align: center;
+    padding: var(--space-lg) var(--space-md) var(--space-sm);
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .page-hero__eyebrow {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--sage);
+    font-size: clamp(0.85rem, 1vw, 0.95rem);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: var(--space-sm);
+  }
+
+  .page-hero__title {
+    font-family: var(--font-display);
+    font-weight: normal;
+    color: var(--wine);
+    font-size: clamp(2.4rem, 4vw, 3.4rem);
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+    margin-bottom: var(--space-sm);
+  }
+
+  .page-hero__intro {
+    font-family: var(--font-body);
+    color: var(--wine);
+    font-size: clamp(1.15rem, 1.6vw, 1.3rem);
+    line-height: 1.7;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 768px) {
+    .page-hero {
+      padding: var(--space-md) var(--space-sm) var(--space-xs);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .page-hero__eyebrow,
+    .page-hero__title,
+    .page-hero__intro {
+      animation: heroFadeIn 0.9s ease-out 0.2s both;
+    }
+  }
+
+  @keyframes heroFadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>

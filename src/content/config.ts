@@ -14,4 +14,24 @@ const events = defineCollection({
   }),
 });
 
-export const collections = { events };
+const boulder = defineCollection({
+  type: 'content',
+  schema: z.object({
+    order: z.number(),
+    group: z.enum(['Our Favorites', 'Extend Your Trip']),
+    category: z.enum([
+      'Restaurants',
+      'Bars',
+      'Coffee',
+      'Hiking',
+      'Half-Day Trips',
+      'Go Further',
+    ]),
+    name: z.string(),
+    note: z.string(),
+    photo: z.string().optional(),
+    url: z.string().url().optional(),
+  }),
+});
+
+export const collections = { events, boulder };

@@ -1,0 +1,301 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SkipLink from '../components/SkipLink.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import PaperTexture from '../components/PaperTexture.astro';
+import PageHero from '../components/PageHero.astro';
+import BoulderCategory from '../components/BoulderCategory.astro';
+import BoulderSpotCard from '../components/BoulderSpotCard.astro';
+
+const all = (await getCollection('boulder')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+type CategoryKey =
+  | 'Restaurants'
+  | 'Bars'
+  | 'Coffee'
+  | 'Hiking'
+  | 'Half-Day Trips'
+  | 'Go Further';
+
+type GroupKey = 'Our Favorites' | 'Extend Your Trip';
+
+interface CategoryDef {
+  key: CategoryKey;
+  title: string;
+  id: string;
+  intro?: string;
+}
+
+interface GroupDef {
+  key: GroupKey;
+  number: string;
+  title: string;
+  subtitle?: string;
+  id: string;
+  categories: CategoryDef[];
+}
+
+const GROUPS: GroupDef[] = [
+  {
+    key: 'Our Favorites',
+    number: '01',
+    title: 'Our Favorites in Boulder',
+    id: 'favorites',
+    categories: [
+      { key: 'Restaurants', title: 'Restaurants', id: 'restaurants' },
+      { key: 'Bars', title: 'Bars', id: 'bars' },
+      { key: 'Coffee', title: 'Coffee', id: 'coffee' },
+      { key: 'Hiking', title: 'Hiking', id: 'hiking', intro: 'Trails are basically everywhere here, but these are some we love.' },
+    ],
+  },
+  {
+    key: 'Extend Your Trip',
+    number: '02',
+    title: 'Extend Your Trip',
+    id: 'extend',
+    categories: [
+      { key: 'Half-Day Trips', title: 'Half-Day Trips', id: 'half-day' },
+      { key: 'Go Further', title: 'Go Further', id: 'go-further', intro: "Late September is peak fall color in Colorado. If you're staying longer, you're in luck." },
+    ],
+  },
+];
+
+const groups = GROUPS.map((g) => ({
+  ...g,
+  categories: g.categories
+    .map((c) => ({
+      ...c,
+      spots: all.filter((s) => s.data.category === c.key),
+    }))
+    .filter((c) => c.spots.length > 0),
+})).filter((g) => g.categories.length > 0);
+
+const jumpLinks = groups.flatMap((g) =>
+  g.categories.map((c) => ({ id: c.id, title: c.title })),
+);
+---
+<BaseLayout
+  title="Explore Boulder | Jillian & Matt"
+  description="Where we actually go in Boulder — restaurants, bars, coffee, hikes, and side trips for the weekend."
+>
+  <SkipLink />
+  <SiteHeader />
+  <main id="main" class="boulder">
+    <PageHero
+      eyebrow="While you're in town"
+      title="Explore With Us"
+      intro="We've spent years falling in love with this place. Here's where we actually go."
+    />
+
+    <aside class="boulder__note" aria-label="A note on getting around">
+      <p class="boulder__note-eyebrow">A note on getting around</p>
+      <p>
+        Pearl Street is the main drag — a pedestrian-only stretch lined with shops,
+        restaurants, and bars, and very easy to spend an afternoon on. It's about a
+        15-minute walk from the hotel. The Limelight also has free bike rentals, and
+        Boulder is one of the most bikeable cities in the country, so most of our picks
+        are accessible on two wheels. Ubers are readily available too if you'd rather
+        not think about it.
+      </p>
+    </aside>
+
+    <nav class="boulder__jump" aria-label="Jump to category">
+      <ul class="boulder__jump-list">
+        {jumpLinks.map((link, i) => (
+          <li class="boulder__jump-item">
+            <a class="boulder__jump-link" href={`#${link.id}`}>{link.title}</a>
+            {i < jumpLinks.length - 1 && (
+              <span class="boulder__jump-dot" aria-hidden="true">·</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="boulder__container">
+      {groups.map((g) => (
+        <section class="bgroup" id={g.id} aria-labelledby={`${g.id}-title`}>
+          <header class="bgroup__header">
+            <span class="bgroup__num" aria-hidden="true">{g.number}</span>
+            <h2 class="bgroup__title" id={`${g.id}-title`}>{g.title}</h2>
+            <span class="bgroup__rule" aria-hidden="true"></span>
+          </header>
+
+          {g.categories.map((c) => (
+            <BoulderCategory
+              title={c.title}
+              count={c.spots.length}
+              id={c.id}
+              intro={c.intro}
+            >
+              {c.spots.map((spot, i) => (
+                <BoulderSpotCard
+                  name={spot.data.name}
+                  note={spot.data.note}
+                  url={spot.data.url}
+                  photo={spot.data.photo}
+                  delayMs={i * 80}
+                />
+              ))}
+            </BoulderCategory>
+          ))}
+        </section>
+      ))}
+    </div>
+  </main>
+  <SiteFooter />
+  <PaperTexture />
+</BaseLayout>
+
+<style>
+  .boulder {
+    padding: var(--space-md) var(--space-sm);
+  }
+
+  .boulder__note {
+    max-width: 720px;
+    margin: 0 auto var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    border-left: 2px solid var(--terracotta);
+    background: rgba(212, 225, 239, 0.25);
+    font-family: var(--font-body);
+    color: var(--wine);
+    line-height: 1.65;
+    font-size: clamp(1rem, 1.25vw, 1.1rem);
+  }
+
+  .boulder__note-eyebrow {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--sage);
+    font-size: clamp(0.85rem, 1vw, 0.95rem);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin: 0 0 var(--space-xs);
+  }
+
+  .boulder__note p {
+    margin: 0;
+  }
+
+  .boulder__container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: var(--space-md) var(--space-md) var(--space-lg);
+  }
+
+  .boulder__jump {
+    max-width: 1100px;
+    margin: 0 auto var(--space-md);
+    padding: 0 var(--space-md);
+  }
+
+  .boulder__jump-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem var(--space-xs);
+    padding: 0;
+    margin: 0;
+  }
+
+  .boulder__jump-item {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .boulder__jump-link {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--sage);
+    text-decoration: none;
+    font-size: clamp(1rem, 1.3vw, 1.1rem);
+    letter-spacing: 0.04em;
+    padding: 0 var(--space-sm);
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease;
+  }
+
+  .boulder__jump-link:hover,
+  .boulder__jump-link:focus-visible {
+    color: var(--terracotta);
+  }
+
+  .boulder__jump-link:focus-visible {
+    outline: 2px solid var(--terracotta);
+    outline-offset: 4px;
+  }
+
+  .boulder__jump-dot {
+    color: var(--terracotta);
+    line-height: 1;
+    user-select: none;
+  }
+
+  .bgroup {
+    margin-bottom: var(--space-xl);
+    scroll-margin-top: 100px;
+  }
+
+  .bgroup:last-child {
+    margin-bottom: var(--space-lg);
+  }
+
+  .bgroup__header {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+  }
+
+  .bgroup__num {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--terracotta);
+    letter-spacing: 0.12em;
+    font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+    flex-shrink: 0;
+  }
+
+  .bgroup__title {
+    font-family: var(--font-display);
+    color: var(--wine);
+    font-weight: normal;
+    font-size: clamp(2rem, 3.4vw, 2.6rem);
+    margin: 0;
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+  }
+
+  .bgroup__rule {
+    flex: 1;
+    height: 1px;
+    background: var(--terracotta);
+    opacity: 0.5;
+    align-self: center;
+  }
+
+  @media (min-width: 768px) {
+    .boulder {
+      padding: var(--space-md);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .boulder__container {
+      padding: var(--space-md) var(--space-xs) var(--space-lg);
+    }
+    .bgroup__header {
+      flex-wrap: wrap;
+    }
+  }
+</style>

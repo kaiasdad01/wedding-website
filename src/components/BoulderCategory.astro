@@ -1,0 +1,95 @@
+---
+interface Props {
+  number?: string;
+  title: string;
+  count: number;
+  id: string;
+  intro?: string;
+}
+
+const { number, title, count, id, intro } = Astro.props;
+---
+<section id={id} class="bcat" aria-labelledby={`${id}-title`}>
+  <header class="bcat__header">
+    {number && <span class="bcat__num" aria-hidden="true">{number}</span>}
+    <h3 id={`${id}-title`} class="bcat__title">{title}</h3>
+    <span class="bcat__rule" aria-hidden="true"></span>
+    <span class="bcat__count">{count} {count === 1 ? 'pick' : 'picks'}</span>
+  </header>
+
+  {intro && <p class="bcat__intro">{intro}</p>}
+
+  <div class="bcat__grid">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .bcat {
+    margin-bottom: var(--space-lg);
+    scroll-margin-top: 100px;
+  }
+
+  .bcat__header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+  }
+
+  .bcat__num {
+    font-family: var(--font-body);
+    color: var(--terracotta);
+    letter-spacing: 0.1em;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .bcat__title {
+    font-family: var(--font-display);
+    color: var(--wine);
+    font-weight: normal;
+    font-size: clamp(1.6rem, 2.5vw, 2rem);
+    margin: 0;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .bcat__rule {
+    flex: 1;
+    height: 1px;
+    background: var(--sage);
+    opacity: 0.4;
+  }
+
+  .bcat__count {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--sage);
+    font-size: 0.95rem;
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .bcat__intro {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--wine);
+    font-size: clamp(1.05rem, 1.3vw, 1.15rem);
+    line-height: 1.6;
+    margin: 0 0 var(--space-md);
+    max-width: 720px;
+  }
+
+  .bcat__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--space-md);
+  }
+
+  @media (max-width: 480px) {
+    .bcat__count {
+      font-size: 0.9rem;
+    }
+  }
+</style>
