@@ -1,6 +1,4 @@
 ---
-import FloralDivider from './FloralDivider.astro';
-
 interface Props {
   eyebrow: string;
   title: string;
@@ -13,13 +11,12 @@ const { eyebrow, title, intro } = Astro.props;
   <p class="page-hero__eyebrow">{eyebrow}</p>
   <h1 class="page-hero__title" id="page-hero-title">{title}</h1>
   {intro && <p class="page-hero__intro">{intro}</p>}
-  <FloralDivider />
 </section>
 
 <style>
   .page-hero {
     text-align: center;
-    padding: var(--space-lg) var(--space-md) var(--space-sm);
+    padding: var(--space-sm) var(--space-md) var(--space-sm);
     max-width: 900px;
     margin: 0 auto;
   }
@@ -55,7 +52,7 @@ const { eyebrow, title, intro } = Astro.props;
 
   @media (max-width: 768px) {
     .page-hero {
-      padding: var(--space-md) var(--space-sm) var(--space-xs);
+      padding: var(--space-xs) var(--space-sm) var(--space-xs);
     }
   }
 

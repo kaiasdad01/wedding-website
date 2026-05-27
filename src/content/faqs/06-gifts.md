@@ -1,5 +1,7 @@
 ---
 order: 6
+category: Guest List & Gifts
+categoryOrder: 3
 question: Are you registered anywhere?
 ---
 

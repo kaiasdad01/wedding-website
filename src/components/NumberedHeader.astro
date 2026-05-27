@@ -1,0 +1,74 @@
+---
+interface Props {
+  num: string;
+  title: string;
+  id?: string;
+  rightMeta?: string;
+  headingLevel?: 2 | 3;
+}
+
+const { num, title, id, rightMeta, headingLevel = 2 } = Astro.props;
+const HeadingTag = `h${headingLevel}` as 'h2' | 'h3';
+---
+<header class="nhead">
+  <span class="nhead__num" aria-hidden="true">{num}</span>
+  <HeadingTag class="nhead__title" id={id}>{title}</HeadingTag>
+  <span class="nhead__rule" aria-hidden="true"></span>
+  {rightMeta && <span class="nhead__meta">{rightMeta}</span>}
+</header>
+
+<style>
+  .nhead {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+  }
+
+  .nhead__num {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--terracotta);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-size: clamp(0.85rem, 1vw, 0.95rem);
+    flex-shrink: 0;
+  }
+
+  .nhead__title {
+    font-family: var(--font-display);
+    color: var(--wine);
+    font-weight: normal;
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+    margin: 0;
+  }
+
+  .nhead__rule {
+    flex: 1;
+    height: 1px;
+    background: var(--sage);
+    opacity: 0.4;
+    align-self: center;
+  }
+
+  .nhead__meta {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--sage);
+    font-size: clamp(0.9rem, 1.1vw, 1rem);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 540px) {
+    .nhead {
+      flex-wrap: wrap;
+    }
+    .nhead__meta {
+      flex-basis: 100%;
+      margin-top: var(--space-xs);
+    }
+  }
+</style>

@@ -1,0 +1,190 @@
+---
+interface IndexItem {
+  id: string;
+  title: string;
+  count: number;
+}
+
+interface Props {
+  items: IndexItem[];
+  label?: string;
+  /** CSS selector for section nodes that the scroll-spy should observe. */
+  spyTargetSelector: string;
+}
+
+const { items, label = 'Category', spyTargetSelector } = Astro.props;
+---
+<aside class="cidx" data-spy-target={spyTargetSelector} aria-label={`${label} index`}>
+  <p class="cidx__label">{label}</p>
+  <ul class="cidx__list">
+    {items.map((it) => (
+      <li class="cidx__item">
+        <a
+          class="cidx__link"
+          href={`#${it.id}`}
+          data-target-id={it.id}
+        >
+          <span class="cidx__name">{it.title}</span>
+          <span class="cidx__count" aria-hidden="true">{it.count}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</aside>
+
+<style>
+  .cidx {
+    position: sticky;
+    top: 96px;
+    align-self: start;
+    padding-right: var(--space-sm);
+    border-right: 1px solid var(--sage);
+  }
+
+  .cidx__label {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--terracotta);
+    font-size: clamp(0.8rem, 1vw, 0.9rem);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin: 0 0 var(--space-sm);
+  }
+
+  .cidx__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .cidx__item {
+    border-top: 1px solid rgba(122, 143, 122, 0.4);
+  }
+
+  .cidx__item:last-child {
+    border-bottom: 1px solid rgba(122, 143, 122, 0.4);
+  }
+
+  .cidx__link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: 0.55rem 0;
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: clamp(0.98rem, 1.15vw, 1.05rem);
+    color: var(--wine);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .cidx__link:hover,
+  .cidx__link:focus-visible {
+    color: var(--terracotta);
+    outline: none;
+  }
+
+  .cidx__link[aria-current='true'] .cidx__name {
+    font-style: normal;
+    color: var(--wine);
+  }
+
+  .cidx__link[aria-current='true'] .cidx__count {
+    color: var(--terracotta);
+  }
+
+  .cidx__count {
+    font-size: 0.8rem;
+    font-style: normal;
+    color: var(--sage);
+    letter-spacing: 0.05em;
+  }
+
+  @media (max-width: 720px) {
+    .cidx {
+      position: static;
+      padding-right: 0;
+      padding-bottom: var(--space-sm);
+      border-right: none;
+      border-bottom: 1px solid var(--sage);
+      margin-bottom: var(--space-md);
+    }
+    .cidx__list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 var(--space-md);
+    }
+    .cidx__item:nth-child(2) {
+      border-top: 1px solid rgba(122, 143, 122, 0.4);
+    }
+  }
+</style>
+
+<script>
+  type Cleanup = () => void;
+
+  function setupScrollSpy(sidebar: HTMLElement): Cleanup | null {
+    const selector = sidebar.dataset.spyTarget;
+    if (!selector) return null;
+
+    const targets = Array.from(
+      document.querySelectorAll<HTMLElement>(selector),
+    );
+    if (targets.length === 0) return null;
+
+    const links = new Map<string, HTMLAnchorElement>();
+    sidebar
+      .querySelectorAll<HTMLAnchorElement>('.cidx__link[data-target-id]')
+      .forEach((a) => {
+        const id = a.dataset.targetId;
+        if (id) links.set(id, a);
+      });
+
+    const setCurrent = (id: string | null) => {
+      links.forEach((a, key) => {
+        if (key === id) {
+          a.setAttribute('aria-current', 'true');
+        } else {
+          a.removeAttribute('aria-current');
+        }
+      });
+    };
+
+    // Initial pass — pick the first target near top of viewport.
+    const pickInitial = () => {
+      const offset = 120;
+      let current: string | null = targets[0]?.id ?? null;
+      for (const t of targets) {
+        if (t.getBoundingClientRect().top - offset <= 0) {
+          current = t.id;
+        } else {
+          break;
+        }
+      }
+      setCurrent(current);
+    };
+    pickInitial();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort(
+            (a, b) =>
+              a.boundingClientRect.top - b.boundingClientRect.top,
+          )[0];
+        if (visible) setCurrent(visible.target.id);
+      },
+      { rootMargin: '-30% 0px -55% 0px', threshold: 0 },
+    );
+
+    targets.forEach((t) => observer.observe(t));
+
+    return () => observer.disconnect();
+  }
+
+  document
+    .querySelectorAll<HTMLElement>('.cidx[data-spy-target]')
+    .forEach((sidebar) => setupScrollSpy(sidebar));
+</script>

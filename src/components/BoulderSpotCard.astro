@@ -1,15 +1,20 @@
 ---
+import PickBadge from './PickBadge.astro';
+
+type Pick = 'matt' | 'jillian' | 'both';
+
 interface Props {
   name: string;
   note: string;
   url?: string;
-  photo?: string;
+  neighborhood?: string;
+  pick?: Pick;
   delayMs?: number;
 }
 
-const { name, note, url, photo, delayMs = 0 } = Astro.props;
+const { name, note, url, neighborhood, pick, delayMs = 0 } = Astro.props;
 const isLink = Boolean(url);
-const hasPhoto = Boolean(photo);
+const isPick = Boolean(pick);
 const Tag = isLink ? 'a' : 'article';
 const linkAttrs = isLink
   ? { href: url, target: '_blank', rel: 'noopener noreferrer' }
@@ -17,108 +22,105 @@ const linkAttrs = isLink
 ---
 <Tag
   class:list={[
-    'spot-card',
-    isLink && 'spot-card--link',
-    hasPhoto ? 'spot-card--with-photo' : 'spot-card--text',
+    'spot',
+    isLink && 'spot--link',
+    isPick && 'spot--pick',
   ]}
   style={`--delay: ${delayMs}ms`}
   {...linkAttrs}
 >
-  {hasPhoto && (
-    <div class="spot-card__photo">
-      <img src={photo} alt={name} loading="lazy" />
+  {isPick && pick && (
+    <div class="spot__badge">
+      <PickBadge pick={pick} />
     </div>
   )}
-  <h4 class="spot-card__name">{name}</h4>
-  <p class="spot-card__note">{note}</p>
+
+  <div class="spot__head">
+    <h4 class="spot__name">{name}</h4>
+    {neighborhood && (
+      <span class="spot__where">{neighborhood}</span>
+    )}
+  </div>
+  <p class="spot__note">{note}</p>
   {isLink && (
-    <span class="spot-card__cta" aria-hidden="true">
-      Visit site →
-    </span>
+    <span class="spot__cta" aria-hidden="true">Visit site →</span>
   )}
 </Tag>
 
 <style>
-  .spot-card {
-    display: flex;
-    flex-direction: column;
-    padding: var(--space-sm);
-    border: 1px solid var(--sage);
-    background: transparent;
-    transition: transform 0.3s ease, border-color 0.3s ease, color 0.2s ease;
-  }
-
-  .spot-card--text {
-    text-align: left;
-  }
-
-  .spot-card--with-photo {
-    text-align: center;
-    align-items: center;
-  }
-
-  .spot-card--link {
+  .spot {
+    display: block;
+    padding: var(--space-sm) 0 0.85rem;
+    border-top: 1px solid rgba(122, 143, 122, 0.4);
+    transition: background 0.2s ease;
     text-decoration: none;
     color: var(--wine);
   }
 
-  .spot-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--terracotta);
-  }
-
-  .spot-card--link:hover .spot-card__name {
+  .spot--link:hover .spot__name {
     color: var(--terracotta);
   }
 
-  .spot-card--link:focus-visible {
+  .spot--link:focus-visible {
     outline: 2px solid var(--terracotta);
     outline-offset: 4px;
   }
 
-  .spot-card__photo {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    border: 1px solid var(--sage);
-    background: var(--cream);
+  .spot--pick {
+    background: rgba(217, 162, 27, 0.1);
+    border-left: 3px solid var(--terracotta);
+    border-top-color: transparent;
+    padding: 0.85rem 0.85rem 0.95rem;
+    margin: 0.25rem 0 0.25rem -0.85rem;
+  }
+
+  .spot--pick + .spot {
+    border-top-color: rgba(122, 143, 122, 0.4);
+  }
+
+  .spot__badge {
+    margin-bottom: 0.45rem;
+  }
+
+  .spot__head {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: var(--space-sm);
-    overflow: hidden;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
   }
 
-  .spot-card__photo img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  .spot-card__name {
+  .spot__name {
     font-family: var(--font-display);
     font-weight: normal;
     color: var(--wine);
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    font-size: clamp(1.05rem, 1.4vw, 1.2rem);
-    line-height: 1.25;
-    margin: 0 0 var(--space-xs);
+    font-size: clamp(1.15rem, 1.5vw, 1.3rem);
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    margin: 0;
     transition: color 0.2s ease;
   }
 
-  .spot-card__note {
+  .spot__where {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--sage);
+    font-size: clamp(0.85rem, 1vw, 0.95rem);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .spot__note {
     font-family: var(--font-body);
     color: var(--wine);
-    font-size: clamp(0.98rem, 1.2vw, 1.05rem);
+    font-size: clamp(1rem, 1.2vw, 1.05rem);
     line-height: 1.55;
     margin: 0;
   }
 
-  .spot-card__cta {
-    margin-top: var(--space-sm);
-    padding-top: var(--space-xs);
-    border-top: 1px solid rgba(212, 153, 122, 0.3);
+  .spot__cta {
+    display: inline-block;
+    margin-top: var(--space-xs);
     font-family: var(--font-body);
     font-style: italic;
     color: var(--terracotta);
@@ -126,14 +128,30 @@ const linkAttrs = isLink
     letter-spacing: 0.02em;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .spot-card {
-      animation: cardFadeIn 0.6s ease-out var(--delay, 0ms) both;
+  @media (max-width: 540px) {
+    .spot__head {
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+    .spot__where {
+      white-space: normal;
     }
   }
 
-  @keyframes cardFadeIn {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
+  @media (prefers-reduced-motion: no-preference) {
+    .spot {
+      animation: spotFadeIn 0.5s ease-out var(--delay, 0ms) both;
+    }
+  }
+
+  @keyframes spotFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 </style>

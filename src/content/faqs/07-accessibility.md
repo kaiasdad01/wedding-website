@@ -1,5 +1,7 @@
 ---
 order: 7
+category: The Day Itself
+categoryOrder: 2
 question: Is the venue accessible?
 ---
 

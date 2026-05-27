@@ -1,5 +1,7 @@
 ---
 order: 2
+category: Guest List & Gifts
+categoryOrder: 3
 question: Are kids welcome?
 ---
 

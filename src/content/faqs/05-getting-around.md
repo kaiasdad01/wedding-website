@@ -1,5 +1,7 @@
 ---
 order: 5
+category: Logistics
+categoryOrder: 1
 question: How do I get around between Boulder and Lyons?
 ---
 

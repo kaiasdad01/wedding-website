@@ -1,0 +1,104 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SkipLink from '../components/SkipLink.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import PaperTexture from '../components/PaperTexture.astro';
+import PageHero from '../components/PageHero.astro';
+import HotelCard from '../components/HotelCard.astro';
+import { site } from '../data/site';
+
+const hotels = (await getCollection('hotels')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+---
+<BaseLayout
+  title="Where to Stay | Jillian & Matt"
+  description="Two Boulder hotel blocks for our September 2026 wedding weekend — pick the room that fits your weekend best."
+>
+  <SkipLink />
+  <SiteHeader />
+  <main id="main">
+    <PageHero
+      eyebrow="Where to Stay"
+      title="Two Hotels, One Weekend"
+      intro="We've held a small block at two Boulder hotels — pick whichever rhythm fits your weekend best."
+    />
+
+    <section class="stay" aria-label="Hotel room blocks">
+      <div class="stay__grid">
+        {hotels.map((hotel, i) => (
+          <HotelCard
+            order={hotel.data.order}
+            name={hotel.data.name}
+            tag={hotel.data.tag}
+            rate={hotel.data.rate}
+            address={hotel.data.address}
+            walkability={hotel.data.walkability}
+            blockCode={hotel.data.blockCode}
+            blockSize={hotel.data.blockSize}
+            holdUntil={hotel.data.holdUntil}
+            bookingUrl={hotel.data.bookingUrl}
+            photo={hotel.data.photo}
+            delayMs={i * 100}
+          />
+        ))}
+      </div>
+
+      <p class="stay__note">
+        More travel info coming soon. Reach out at <a class="stay__email" href={`mailto:${site.email}`}>{site.email}</a> with questions.
+      </p>
+    </section>
+  </main>
+  <SiteFooter />
+  <PaperTexture />
+</BaseLayout>
+
+<style>
+  .stay {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: var(--space-md) var(--space-md) var(--space-lg);
+  }
+
+  .stay__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-md);
+  }
+
+  .stay__note {
+    max-width: 720px;
+    margin: var(--space-lg) auto 0;
+    text-align: center;
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--sage);
+    font-size: clamp(1rem, 1.2vw, 1.1rem);
+    line-height: 1.7;
+  }
+
+  .stay__email {
+    color: var(--sage);
+    text-decoration: underline;
+    text-decoration-color: var(--terracotta);
+    text-underline-offset: 0.2em;
+    transition: color 0.2s ease;
+  }
+
+  .stay__email:hover,
+  .stay__email:focus-visible {
+    color: var(--terracotta);
+  }
+
+  @media (max-width: 768px) {
+    .stay {
+      padding: var(--space-md) var(--space-sm) var(--space-md);
+    }
+    .stay__grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-sm);
+    }
+  }
+</style>

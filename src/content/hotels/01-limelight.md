@@ -1,10 +1,9 @@
 ---
 order: 1
 name: Limelight Boulder
-address: 2901 Pearl St, Boulder, CO
-bookingUrl: https://example.com/placeholder
+address: 1295 University Ave, Boulder, CO
+bookingUrl: https://book.passkey.com/go/DiFilippoDwyer
+photo: ../../assets/images/limelight.jpg
 ---
 
-<!-- bookingUrl is a placeholder pending the couple's confirmed group-block link -->
-
-_Tucked between downtown and the Flatirons, with warm wood interiors, big windows, and a sunlit lounge that spills toward Boulder Creek._
+_A modern, elevated hotel with a warm and polished feel, offering stylish accommodations and a relaxed setting for your stay in Boulder._

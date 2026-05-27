@@ -1,5 +1,7 @@
 ---
 order: 4
+category: Logistics
+categoryOrder: 1
 question: What's the weather like in late September?
 ---
 

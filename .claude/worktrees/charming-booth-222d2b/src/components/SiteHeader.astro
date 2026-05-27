@@ -1,0 +1,82 @@
+---
+import { site } from '../data/site';
+---
+<header class="site-header">
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/" class="site-nav__logo" aria-label={`${site.names} — home`}>
+      {site.monogram}
+    </a>
+    <ul class="site-nav__links">
+      <li><a href="/#events" class="site-nav__link">The Weekend</a></li>
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--cream);
+    border-bottom: 1px solid var(--sage);
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .site-nav__logo {
+    font-family: 'Halimum';
+    font-size: clamp(1.5rem, 2.2vw, 1.85rem);
+    color: var(--wine);
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 var(--space-xs);
+    margin-left: calc(var(--space-xs) * -1);
+    transition: color 0.2s ease;
+  }
+
+  .site-nav__logo:hover,
+  .site-nav__logo:focus-visible {
+    color: var(--terracotta);
+  }
+
+  .site-nav__links {
+    list-style: none;
+    display: flex;
+    gap: var(--space-sm);
+  }
+
+  .site-nav__link {
+    font-family: 'Halimum';
+    font-size: clamp(0.95rem, 1.2vw, 1.05rem);
+    color: var(--wine);
+    text-decoration: none;
+    letter-spacing: 0.01em;
+    padding: 0 var(--space-xs);
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    transition: color 0.2s ease;
+  }
+
+  .site-nav__link:hover,
+  .site-nav__link:focus-visible {
+    color: var(--terracotta);
+  }
+
+  @media (max-width: 640px) {
+    .site-nav__links {
+      display: none;
+    }
+  }
+</style>

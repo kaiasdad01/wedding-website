@@ -1,48 +1,201 @@
 ---
+import { site } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SkipLink from '../components/SkipLink.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import PaperTexture from '../components/PaperTexture.astro';
-import RsvpLookup from '../components/RsvpLookup.astro';
-import RsvpEmbed from '../components/RsvpEmbed.astro';
-import { site } from '../data/site';
+
+const rsvpHref = site.rsvpUrl ?? '#';
+const rsvpReady = Boolean(site.rsvpUrl);
 ---
 <BaseLayout
   title="RSVP | Jillian & Matt"
-  description={`RSVP for ${site.names}'s wedding weekend in ${site.longLocation} on ${site.longDate}. Please RSVP by ${site.rsvpDeadline}.`}
+  description={`Kindly reply by ${site.rsvpDeadline}.`}
 >
   <SkipLink />
   <SiteHeader />
-  <main id="main" class="rsvp-page">
-    <RsvpLookup />
-    <RsvpEmbed embedUrl={site.rsvpUrl} />
-    <p class="rsvp-page__deadline">Please RSVP by {site.rsvpDeadline}.</p>
+  <main id="main" class="rsvp">
+    <header class="rsvp__intro">
+      <p class="rsvp__eyebrow">We hope you can join us</p>
+      <h1 class="rsvp__title">RSVP</h1>
+    </header>
+
+    <section class="rsvp__card" aria-labelledby="rsvp-card-title">
+      <p class="rsvp__icon" aria-hidden="true">✉</p>
+
+      <h2 class="rsvp__deadline" id="rsvp-card-title">
+        Kindly reply by {site.rsvpDeadline}
+      </h2>
+
+      <p class="rsvp__sub">
+        We'll ask which events you can join, meal preferences, and any
+        allergies.<br />
+        Takes about two minutes.
+      </p>
+
+      <a
+        class:list={['rsvp__btn', !rsvpReady && 'rsvp__btn--disabled']}
+        href={rsvpHref}
+        target={rsvpReady ? '_blank' : undefined}
+        rel={rsvpReady ? 'noopener noreferrer' : undefined}
+        aria-disabled={!rsvpReady}
+      >
+        {rsvpReady ? 'Reply to our invitation' : 'RSVP opens soon'}
+      </a>
+
+      {rsvpReady && (
+        <p class="rsvp__btn-note">opens RSVPify in a new tab ↗</p>
+      )}
+
+      {rsvpReady && (
+        <div class="rsvp__edit">
+          <p class="rsvp__edit-eyebrow">Need to update an existing reply?</p>
+          <a class="rsvp__edit-link" href={rsvpHref} target="_blank" rel="noopener noreferrer">
+            Edit your RSVP <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      )}
+    </section>
   </main>
   <SiteFooter />
   <PaperTexture />
 </BaseLayout>
 
 <style>
-  .rsvp-page {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: var(--space-lg) var(--space-md);
+  .rsvp {
+    padding: var(--space-lg) var(--space-sm) var(--space-lg);
   }
 
-  .rsvp-page__deadline {
+  .rsvp__intro {
     text-align: center;
+    max-width: 720px;
+    margin: 0 auto var(--space-md);
+  }
+
+  .rsvp__eyebrow {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--sage);
+    font-size: clamp(0.85rem, 1vw, 0.95rem);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: var(--space-xs);
+  }
+
+  .rsvp__title {
+    font-family: var(--font-display);
+    font-weight: normal;
+    color: var(--wine);
+    font-size: clamp(2.4rem, 4vw, 3.4rem);
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+    margin: 0;
+  }
+
+  .rsvp__card {
+    max-width: 640px;
+    margin: var(--space-md) auto 0;
+    padding: var(--space-lg) var(--space-md);
+    border: 1px solid var(--sage);
+    background: var(--cream);
+    text-align: center;
+  }
+
+  .rsvp__icon {
+    font-family: var(--font-display);
+    color: var(--terracotta);
+    font-size: 2.6rem;
+    line-height: 1;
+    margin: 0 0 var(--space-sm);
+  }
+
+  .rsvp__deadline {
+    font-family: var(--font-display);
+    font-weight: normal;
+    color: var(--wine);
+    font-size: clamp(1.4rem, 2vw, 1.7rem);
+    line-height: 1.3;
+    margin: 0 0 var(--space-sm);
+  }
+
+  .rsvp__sub {
     font-family: var(--font-body);
     font-style: italic;
     color: var(--sage);
     font-size: clamp(1rem, 1.2vw, 1.1rem);
     line-height: 1.6;
-    margin-top: var(--space-md);
+    margin: 0 0 var(--space-md);
   }
 
-  @media (max-width: 768px) {
-    .rsvp-page {
-      padding: var(--space-md) var(--space-sm);
-    }
+  .rsvp__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.9rem 2rem;
+    background: var(--wine);
+    color: var(--cream);
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 1.2vw, 1.1rem);
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    text-transform: uppercase;
+    border: 1px solid var(--wine);
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .rsvp__btn:hover,
+  .rsvp__btn:focus-visible {
+    background: transparent;
+    color: var(--wine);
+    outline: none;
+  }
+
+  .rsvp__btn--disabled {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: var(--cream);
+    pointer-events: none;
+    cursor: not-allowed;
+  }
+
+  .rsvp__btn-note {
+    margin: var(--space-xs) 0 0;
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--sage);
+    font-size: 0.85rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .rsvp__edit {
+    margin-top: var(--space-md);
+    padding-top: var(--space-md);
+    border-top: 1px dashed var(--sage);
+  }
+
+  .rsvp__edit-eyebrow {
+    margin: 0 0 var(--space-xs);
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--sage);
+    font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+  }
+
+  .rsvp__edit-link {
+    font-family: var(--font-body);
+    color: var(--wine);
+    text-decoration: none;
+    border-bottom: 1px solid var(--terracotta);
+    padding-bottom: 1px;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .rsvp__edit-link:hover,
+  .rsvp__edit-link:focus-visible {
+    color: var(--terracotta);
+    outline: none;
   }
 </style>

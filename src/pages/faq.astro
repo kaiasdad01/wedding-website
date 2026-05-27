@@ -1,69 +1,198 @@
 ---
+import { getCollection } from 'astro:content';
+import { site } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SkipLink from '../components/SkipLink.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import PaperTexture from '../components/PaperTexture.astro';
 import PageHero from '../components/PageHero.astro';
+import NumberedHeader from '../components/NumberedHeader.astro';
+import CategoryIndex from '../components/CategoryIndex.astro';
 import FaqAccordion from '../components/FaqAccordion.astro';
-import { site } from '../data/site';
+
+const all = (await getCollection('faqs')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const groupMap = new Map<
+  string,
+  {
+    name: string;
+    order: number;
+    items: typeof all;
+  }
+>();
+
+for (const entry of all) {
+  const key = entry.data.category;
+  if (!groupMap.has(key)) {
+    groupMap.set(key, {
+      name: key,
+      order: entry.data.categoryOrder,
+      items: [],
+    });
+  }
+  groupMap.get(key)!.items.push(entry);
+}
+
+const groups = Array.from(groupMap.values())
+  .sort((a, b) => a.order - b.order)
+  .map((g, i) => ({
+    ...g,
+    number: String(i + 1).padStart(2, '0'),
+    id: `faq-group-${String(i + 1).padStart(2, '0')}`,
+  }));
+
+const indexItems = groups.map((g) => ({
+  id: g.id,
+  title: g.name,
+  count: g.items.length,
+}));
 ---
 <BaseLayout
   title="FAQ | Jillian & Matt"
-  description="Answers to the questions guests have been asking about our Colorado wedding weekend."
+  description="Frequently asked questions about the weekend."
 >
   <SkipLink />
   <SiteHeader />
   <main id="main" class="faq-page">
     <PageHero
-      eyebrow="Got Questions?"
-      title="Frequently Asked"
-      intro="A few of the things people have been asking — we'll keep this list growing."
+      eyebrow="Frequently asked"
+      title="Questions, answered"
+      intro={`Grouped a few ways. Email us at ${site.email} if there's anything else we missed.`}
     />
-    <div class="faq-page__body">
-      <FaqAccordion />
-      <p class="faq-page__contact">
-        Don't see your question? Email us at{' '}
-        <a href={`mailto:${site.email}`}>{site.email}</a>.
-      </p>
+
+    <div class="faq-page__layout">
+      <CategoryIndex
+        items={indexItems}
+        label="Category"
+        spyTargetSelector=".faq-page__main [data-spy]"
+      />
+
+      <div class="faq-page__main">
+        {groups.map((g) => (
+          <section
+            id={g.id}
+            class="faq-page__group"
+            data-spy
+            aria-labelledby={`${g.id}-title`}
+          >
+            <NumberedHeader
+              num={g.number}
+              title={g.name}
+              id={`${g.id}-title`}
+              rightMeta={`${g.items.length} ${g.items.length === 1 ? 'question' : 'questions'}`}
+              headingLevel={2}
+            />
+
+            <div class="faq-page__list">
+              {g.items.map(async (entry, i) => {
+                const { Content } = await entry.render();
+                return (
+                  <FaqAccordion
+                    question={entry.data.question}
+                    idx={i}
+                    total={g.items.length}
+                    open={false}
+                  >
+                    <Content />
+                  </FaqAccordion>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
     </div>
+
+    <aside class="faq-page__contact" aria-label="Still curious?">
+      <p class="faq-page__contact-eyebrow">Still curious?</p>
+      <p class="faq-page__contact-body">
+        Email us at
+        <a class="faq-page__contact-link" href={`mailto:${site.email}`}>
+          {site.email}
+        </a>
+        and we'll get back to you.
+      </p>
+    </aside>
   </main>
   <SiteFooter />
   <PaperTexture />
 </BaseLayout>
 
 <style>
-  .faq-page__body {
-    max-width: 720px;
+  .faq-page {
+    padding: var(--space-md) var(--space-sm) var(--space-lg);
+  }
+
+  .faq-page__layout {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: var(--space-lg);
+    max-width: 1040px;
     margin: 0 auto;
-    padding: 0 var(--space-md) var(--space-lg);
+    padding: 0 var(--space-md);
+    align-items: start;
+  }
+
+  .faq-page__group {
+    margin-bottom: var(--space-lg);
+    scroll-margin-top: 110px;
   }
 
   .faq-page__contact {
+    max-width: 560px;
     margin: var(--space-lg) auto 0;
+    padding: 0 var(--space-md);
     text-align: center;
+  }
+
+  .faq-page__contact-eyebrow {
     font-family: var(--font-body);
     font-style: italic;
     color: var(--sage);
+    font-size: clamp(0.85rem, 1vw, 0.95rem);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin: 0 0 var(--space-xs);
+  }
+
+  .faq-page__contact-body {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--wine);
     font-size: clamp(1rem, 1.2vw, 1.1rem);
     line-height: 1.6;
+    margin: 0;
   }
 
-  .faq-page__contact a {
+  .faq-page__contact-link {
     color: var(--wine);
-    border-bottom: 1px solid var(--terracotta);
     text-decoration: none;
-    transition: color 0.15s ease;
+    border-bottom: 1px solid var(--terracotta);
+    padding-bottom: 1px;
+    transition: color 0.2s ease, border-color 0.2s ease;
   }
 
-  .faq-page__contact a:hover,
-  .faq-page__contact a:focus-visible {
+  .faq-page__contact-link:hover,
+  .faq-page__contact-link:focus-visible {
     color: var(--terracotta);
+    border-color: var(--wine);
+    outline: none;
   }
 
-  @media (max-width: 768px) {
-    .faq-page__body {
-      padding: 0 var(--space-sm) var(--space-lg);
+  @media (min-width: 768px) {
+    .faq-page {
+      padding: var(--space-md) var(--space-md) var(--space-lg);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .faq-page__layout {
+      grid-template-columns: 1fr;
+      gap: var(--space-md);
+      padding: 0 var(--space-sm);
     }
   }
 </style>
