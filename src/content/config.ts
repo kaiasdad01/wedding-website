@@ -29,7 +29,15 @@ const boulder = defineCollection({
   type: 'content',
   schema: z.object({
     order: z.number(),
-    category: z.enum(['Hike', 'Eat', 'Drink', 'See']),
+    group: z.enum(['Our Favorites', 'Extend Your Trip']),
+    category: z.enum([
+      'Restaurants',
+      'Bars',
+      'Coffee',
+      'Hiking',
+      'Half-Day Trips',
+      'Go Further',
+    ]),
     name: z.string(),
     note: z.string(),
     photo: z.string().optional(),

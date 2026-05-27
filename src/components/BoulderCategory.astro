@@ -1,20 +1,23 @@
 ---
 interface Props {
-  number: string;
+  number?: string;
   title: string;
   count: number;
   id: string;
+  intro?: string;
 }
 
-const { number, title, count, id } = Astro.props;
+const { number, title, count, id, intro } = Astro.props;
 ---
 <section id={id} class="bcat" aria-labelledby={`${id}-title`}>
   <header class="bcat__header">
-    <span class="bcat__num" aria-hidden="true">{number}</span>
-    <h2 id={`${id}-title`} class="bcat__title">{title}</h2>
+    {number && <span class="bcat__num" aria-hidden="true">{number}</span>}
+    <h3 id={`${id}-title`} class="bcat__title">{title}</h3>
     <span class="bcat__rule" aria-hidden="true"></span>
-    <span class="bcat__count">{count} picks</span>
+    <span class="bcat__count">{count} {count === 1 ? 'pick' : 'picks'}</span>
   </header>
+
+  {intro && <p class="bcat__intro">{intro}</p>}
 
   <div class="bcat__grid">
     <slot />
@@ -66,6 +69,16 @@ const { number, title, count, id } = Astro.props;
     font-size: 0.95rem;
     white-space: nowrap;
     text-align: right;
+  }
+
+  .bcat__intro {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--wine);
+    font-size: clamp(1.05rem, 1.3vw, 1.15rem);
+    line-height: 1.6;
+    margin: 0 0 var(--space-md);
+    max-width: 720px;
   }
 
   .bcat__grid {
