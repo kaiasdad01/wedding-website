@@ -22,6 +22,11 @@ jobs:
         uses: actions/checkout@v4
       - name: Install, build, and upload
         uses: withastro/action@v3
+        env:
+          # FAQ content is pulled from Notion at build time. If these are unset,
+          # the build falls back to the committed markdown (see src/lib/notion-faqs.ts).
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_FAQ_DATA_SOURCE_ID: ${{ vars.NOTION_FAQ_DATA_SOURCE_ID }}
 
   deploy:
     needs: build

@@ -1,0 +1,97 @@
+---
+interface Props {
+  question: string;
+  open?: boolean;
+  idx: number;
+  total: number;
+}
+
+const { question, open = false, idx, total } = Astro.props;
+const isLast = idx === total - 1;
+---
+<details
+  class:list={['faq', isLast && 'faq--last']}
+  open={open}
+>
+  <summary class="faq__summary">
+    <span class="faq__q">{question}</span>
+    <span class="faq__toggle" aria-hidden="true">+</span>
+  </summary>
+  <div class="faq__a">
+    <slot />
+  </div>
+</details>
+
+<style>
+  .faq {
+    border-top: 1px solid var(--sage);
+  }
+
+  .faq--last {
+    border-bottom: 1px solid var(--sage);
+  }
+
+  .faq__summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: 1.1rem 0.25rem;
+    font-family: var(--font-display);
+    font-weight: normal;
+    color: var(--wine);
+    font-size: clamp(1.15rem, 1.5vw, 1.3rem);
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+  }
+
+  .faq__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__summary:focus-visible {
+    outline: 2px solid var(--terracotta);
+    outline-offset: 4px;
+  }
+
+  .faq__q {
+    flex: 1;
+  }
+
+  .faq__toggle {
+    font-family: var(--font-body);
+    font-size: 1.5rem;
+    color: var(--terracotta);
+    line-height: 1;
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+  }
+
+  .faq[open] .faq__toggle {
+    transform: rotate(45deg);
+  }
+
+  .faq__a {
+    padding: 0 0.25rem 1.25rem;
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 1.2vw, 1.1rem);
+    line-height: 1.7;
+    color: var(--wine);
+    max-width: 620px;
+  }
+
+  .faq__a :global(p) {
+    margin: 0 0 var(--space-xs);
+  }
+
+  .faq__a :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .faq__a :global(em),
+  .faq__a :global(i) {
+    color: var(--sage);
+  }
+</style>

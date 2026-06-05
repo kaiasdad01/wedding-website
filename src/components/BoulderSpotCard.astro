@@ -1,0 +1,157 @@
+---
+import PickBadge from './PickBadge.astro';
+
+type Pick = 'matt' | 'jillian' | 'both';
+
+interface Props {
+  name: string;
+  note: string;
+  url?: string;
+  neighborhood?: string;
+  pick?: Pick;
+  delayMs?: number;
+}
+
+const { name, note, url, neighborhood, pick, delayMs = 0 } = Astro.props;
+const isLink = Boolean(url);
+const isPick = Boolean(pick);
+const Tag = isLink ? 'a' : 'article';
+const linkAttrs = isLink
+  ? { href: url, target: '_blank', rel: 'noopener noreferrer' }
+  : {};
+---
+<Tag
+  class:list={[
+    'spot',
+    isLink && 'spot--link',
+    isPick && 'spot--pick',
+  ]}
+  style={`--delay: ${delayMs}ms`}
+  {...linkAttrs}
+>
+  {isPick && pick && (
+    <div class="spot__badge">
+      <PickBadge pick={pick} />
+    </div>
+  )}
+
+  <div class="spot__head">
+    <h4 class="spot__name">{name}</h4>
+    {neighborhood && (
+      <span class="spot__where">{neighborhood}</span>
+    )}
+  </div>
+  <p class="spot__note">{note}</p>
+  {isLink && (
+    <span class="spot__cta" aria-hidden="true">Visit site →</span>
+  )}
+</Tag>
+
+<style>
+  .spot {
+    display: block;
+    padding: var(--space-sm) 0 0.85rem;
+    border-top: 1px solid rgba(122, 143, 122, 0.4);
+    transition: background 0.2s ease;
+    text-decoration: none;
+    color: var(--wine);
+  }
+
+  .spot--link:hover .spot__name {
+    color: var(--terracotta);
+  }
+
+  .spot--link:focus-visible {
+    outline: 2px solid var(--terracotta);
+    outline-offset: 4px;
+  }
+
+  .spot--pick {
+    background: rgba(217, 162, 27, 0.1);
+    border-left: 3px solid var(--terracotta);
+    border-top-color: transparent;
+    padding: 0.85rem 0.85rem 0.95rem;
+    margin: 0.25rem 0 0.25rem -0.85rem;
+  }
+
+  .spot--pick + .spot {
+    border-top-color: rgba(122, 143, 122, 0.4);
+  }
+
+  .spot__badge {
+    margin-bottom: 0.45rem;
+  }
+
+  .spot__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .spot__name {
+    font-family: var(--font-display);
+    font-weight: normal;
+    color: var(--wine);
+    font-size: clamp(1.15rem, 1.5vw, 1.3rem);
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    margin: 0;
+    transition: color 0.2s ease;
+  }
+
+  .spot__where {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--sage);
+    font-size: clamp(0.85rem, 1vw, 0.95rem);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .spot__note {
+    font-family: var(--font-body);
+    color: var(--wine);
+    font-size: clamp(1rem, 1.2vw, 1.05rem);
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .spot__cta {
+    display: inline-block;
+    margin-top: var(--space-xs);
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--terracotta);
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+  }
+
+  @media (max-width: 540px) {
+    .spot__head {
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+    .spot__where {
+      white-space: normal;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .spot {
+      animation: spotFadeIn 0.5s ease-out var(--delay, 0ms) both;
+    }
+  }
+
+  @keyframes spotFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>

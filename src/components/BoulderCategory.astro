@@ -1,0 +1,58 @@
+---
+import NumberedHeader from './NumberedHeader.astro';
+
+interface Props {
+  number: string;
+  title: string;
+  count: number;
+  id: string;
+  intro?: string;
+}
+
+const { number, title, count, id, intro } = Astro.props;
+const wideGrid = count > 3;
+---
+<section id={id} class="bcat" data-spy aria-labelledby={`${id}-title`}>
+  <NumberedHeader
+    num={number}
+    title={title}
+    id={`${id}-title`}
+    rightMeta={`${count} ${count === 1 ? 'pick' : 'picks'}`}
+    headingLevel={2}
+  />
+
+  {intro && <p class="bcat__intro">{intro}</p>}
+
+  <div class:list={['bcat__grid', wideGrid && 'bcat__grid--two']}>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .bcat {
+    margin-bottom: var(--space-lg);
+    scroll-margin-top: 110px;
+  }
+
+  .bcat__intro {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--sage);
+    font-size: clamp(1rem, 1.2vw, 1.1rem);
+    line-height: 1.6;
+    margin: calc(var(--space-md) * -0.5) 0 var(--space-sm);
+    max-width: 620px;
+  }
+
+  .bcat__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    column-gap: var(--space-md);
+  }
+
+  @media (min-width: 760px) {
+    .bcat__grid--two {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

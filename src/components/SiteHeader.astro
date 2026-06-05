@@ -1,14 +1,27 @@
 ---
+import { Image } from 'astro:assets';
 import { site } from '../data/site';
+import jmStamp from '../assets/images/jm-stamp.png';
 ---
 <header class="site-header">
   <nav class="site-nav" aria-label="Primary">
-    <a href="#" class="site-nav__logo" aria-label={`${site.names} — home`}>
-      {site.monogram}
+    <a href="/" class="site-nav__logo" aria-label={`${site.names} — home`}>
+      <Image
+        src={jmStamp}
+        alt=""
+        widths={[180, 240, 320]}
+        sizes="110px"
+        class="site-nav__stamp"
+        loading="eager"
+      />
     </a>
     <ul class="site-nav__links">
-      <li><a href="#events" class="site-nav__link">The Weekend</a></li>
-      {/* TODO: future links — <li><a href="#travel">Travel</a></li> <li><a href="#rsvp">RSVP</a></li> <li><a href="#faq">FAQ</a></li> */}
+      <li class="site-nav__item"><a href="/#events" class="site-nav__link">The Weekend</a></li>
+      <li class="site-nav__item"><a href="/stay" class="site-nav__link">Stay</a></li>
+      <li class="site-nav__item"><a href="/boulder" class="site-nav__link">Boulder</a></li>
+      <li class="site-nav__item"><a href="/faq" class="site-nav__link">FAQ</a></li>
+      {/* Hidden for now — restore when RSVP is ready */}
+      {/* <li class="site-nav__item"><a href="/rsvp" class="site-nav__link">RSVP</a></li> */}
     </ul>
   </nav>
 </header>
@@ -18,53 +31,79 @@ import { site } from '../data/site';
     position: sticky;
     top: 0;
     z-index: 100;
-    padding: var(--space-sm) var(--space-md);
+    padding: 0.15rem var(--space-md) 0;
     background: var(--cream);
     border-bottom: 1px solid var(--sage);
   }
 
   .site-nav {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    max-width: 1200px;
+    max-width: 960px;
     margin: 0 auto;
   }
 
   .site-nav__logo {
-    font-family: 'Halimum';
-    font-size: clamp(1.5rem, 2.2vw, 1.85rem);
-    color: var(--wine);
-    letter-spacing: 0.05em;
-    text-decoration: none;
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0 var(--space-xs);
-    margin-left: calc(var(--space-xs) * -1);
-    transition: color 0.2s ease;
+    justify-content: center;
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+    margin-bottom: -0.4rem;
   }
 
-  .site-nav__logo:hover,
+  .site-nav__logo:hover {
+    opacity: 0.8;
+  }
+
   .site-nav__logo:focus-visible {
-    color: var(--terracotta);
+    outline: 2px solid var(--terracotta);
+    outline-offset: 4px;
+    opacity: 1;
+  }
+
+  .site-nav__stamp {
+    height: clamp(72px, 7vw, 96px);
+    width: auto;
+    display: block;
   }
 
   .site-nav__links {
     list-style: none;
     display: flex;
-    gap: var(--space-sm);
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  .site-nav__item {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Pipe divider between items */
+  .site-nav__item:not(:last-child)::after {
+    content: '|';
+    color: var(--sage);
+    opacity: 0.7;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    margin: 0 0.1rem;
+    user-select: none;
   }
 
   .site-nav__link {
-    font-family: 'Halimum';
-    font-size: clamp(0.95rem, 1.2vw, 1.05rem);
+    font-family: var(--font-display);
+    font-size: clamp(0.78rem, 1vw, 0.9rem);
     color: var(--wine);
     text-decoration: none;
-    letter-spacing: 0.01em;
-    padding: 0 var(--space-xs);
-    min-height: 44px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    padding: 0.3rem 1.1rem;
     display: inline-flex;
     align-items: center;
     transition: color 0.2s ease;
@@ -73,11 +112,18 @@ import { site } from '../data/site';
   .site-nav__link:hover,
   .site-nav__link:focus-visible {
     color: var(--terracotta);
+    outline: none;
+  }
+
+  .site-nav__link:focus-visible {
+    outline: 2px solid var(--terracotta);
+    outline-offset: 2px;
   }
 
   @media (max-width: 640px) {
-    .site-nav__links {
-      display: none;
+    .site-nav__link {
+      padding: 0.55rem 0.6rem;
+      letter-spacing: 0.2em;
     }
   }
 </style>

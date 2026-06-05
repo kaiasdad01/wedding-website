@@ -1,0 +1,180 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import NumberedHeader from './NumberedHeader.astro';
+
+interface Props {
+  number: string;
+  name: string;
+  address: string;
+  bookingUrl?: string;
+  rate?: string;
+  photo?: ImageMetadata;
+}
+
+const { number, name, address, bookingUrl, rate, photo } = Astro.props;
+const id = `hotel-${number.replace(/^0/, '')}`;
+---
+<section class="hotel" id={id} aria-labelledby={`${id}-title`}>
+  <NumberedHeader
+    num={number}
+    title={name}
+    id={`${id}-title`}
+    headingLevel={2}
+  />
+
+  <div class="hotel__grid">
+    <div class="hotel__photo" aria-hidden={!photo}>
+      {photo ? (
+        <Image
+          src={photo}
+          alt={`${name} exterior`}
+          widths={[480, 720, 960]}
+          sizes="(min-width: 880px) 420px, (min-width: 720px) 45vw, 100vw"
+          loading="lazy"
+        />
+      ) : (
+        <span class="hotel__photo-placeholder">Hotel photo coming soon</span>
+      )}
+    </div>
+
+    <div class="hotel__body">
+      {rate && (
+        <>
+          <p class="hotel__rate">{rate}</p>
+          <p class="hotel__rate-label">Our group rate</p>
+        </>
+      )}
+
+      <p class="hotel__address">{address}</p>
+
+      <div class="hotel__body-text">
+        <slot />
+      </div>
+
+      {bookingUrl && (
+        <p class="hotel__cta-wrap">
+          <a
+            class="hotel__cta"
+            href={bookingUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Book your stay <span aria-hidden="true">→</span>
+          </a>
+        </p>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .hotel {
+    max-width: 880px;
+    margin: 0 auto var(--space-lg);
+  }
+
+  .hotel__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+    align-items: start;
+  }
+
+  .hotel__photo {
+    aspect-ratio: 3 / 2;
+    border: 1px solid var(--sage);
+    background: var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .hotel__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hotel__photo-placeholder {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--sage);
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    padding: var(--space-sm);
+    text-align: center;
+  }
+
+  .hotel__rate {
+    font-family: var(--font-display);
+    font-weight: normal;
+    color: var(--wine);
+    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+    margin: 0 0 0.25rem;
+    line-height: 1.1;
+  }
+
+  .hotel__rate-label {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--sage);
+    font-size: 0.9rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin: 0 0 var(--space-sm);
+  }
+
+  .hotel__address {
+    font-family: var(--font-body);
+    color: var(--wine);
+    font-size: clamp(1rem, 1.2vw, 1.1rem);
+    margin: 0 0 var(--space-sm);
+  }
+
+  .hotel__body-text {
+    font-family: var(--font-body);
+    color: var(--wine);
+    font-size: clamp(1rem, 1.2vw, 1.05rem);
+    line-height: 1.6;
+    margin-bottom: var(--space-sm);
+  }
+
+  .hotel__body-text :global(p) {
+    margin: 0 0 var(--space-xs);
+  }
+
+  .hotel__body-text :global(em),
+  .hotel__body-text :global(i) {
+    color: var(--wine);
+  }
+
+  .hotel__cta-wrap {
+    margin: var(--space-sm) 0 0;
+  }
+
+  .hotel__cta {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 1.4vw, 1.2rem);
+    color: var(--wine);
+    text-decoration: none;
+    border-bottom: 1px solid var(--terracotta);
+    padding-bottom: 2px;
+    transition: color 0.2s ease;
+  }
+
+  .hotel__cta:hover,
+  .hotel__cta:focus-visible {
+    color: var(--terracotta);
+    outline: none;
+  }
+
+  @media (max-width: 720px) {
+    .hotel__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

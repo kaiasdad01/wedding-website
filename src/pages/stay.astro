@@ -1,0 +1,100 @@
+---
+import { getCollection } from 'astro:content';
+import { site } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SkipLink from '../components/SkipLink.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import PaperTexture from '../components/PaperTexture.astro';
+import PageHero from '../components/PageHero.astro';
+import HotelCard from '../components/HotelCard.astro';
+
+const hotels = (await getCollection('hotels')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+<BaseLayout
+  title="Where to Stay | Jillian & Matt"
+  description="Room Blocks in Boulder"
+>
+  <SkipLink />
+  <SiteHeader />
+  <main id="main" class="stay">
+    <PageHero
+      eyebrow=""
+      title="Where to Stay"
+      intro="We have room blocks at two hotels in Boulder - right across from each other."
+    />
+
+    <aside class="stay__callout" aria-label="Room block details">
+    </aside>
+
+    <div class="stay__list">
+      {hotels.map(async (hotel, i) => {
+        const { Content } = await hotel.render();
+        const number = String(i + 1).padStart(2, '0');
+        return (
+          <HotelCard
+            number={number}
+            name={hotel.data.name}
+            address={hotel.data.address}
+            bookingUrl={hotel.data.bookingUrl}
+            rate={hotel.data.rate}
+            photo={hotel.data.photo}
+          >
+            <Content />
+          </HotelCard>
+        );
+      })}
+    </div>
+  </main>
+  <SiteFooter />
+  <PaperTexture />
+</BaseLayout>
+
+<style>
+  .stay {
+    padding: var(--space-md) var(--space-sm) var(--space-lg);
+  }
+
+  .stay__callout {
+    max-width: 720px;
+    margin: 0 auto var(--space-lg);
+    padding: 0 var(--space-md);
+    text-align: center;
+  }
+
+  .stay__callout p {
+    font-family: var(--font-body);
+    font-size: clamp(1.05rem, 1.25vw, 1.15rem);
+    color: var(--wine);
+    line-height: 1.7;
+    margin: 0;
+  }
+
+  .stay__callout-link {
+    color: var(--terracotta);
+    font-weight: 500;
+    text-decoration: none;
+    border-bottom: 1px solid var(--terracotta);
+    padding-bottom: 1px;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .stay__callout-link:hover,
+  .stay__callout-link:focus-visible {
+    color: var(--wine);
+    border-color: var(--wine);
+    outline: none;
+  }
+
+  .stay__list {
+    padding: 0 var(--space-md);
+  }
+
+  @media (min-width: 768px) {
+    .stay {
+      padding: var(--space-md) var(--space-md) var(--space-lg);
+    }
+  }
+</style>
