@@ -1,7 +1,7 @@
 ---
 order: 2
 name: Moxy Boulder
-address: 2901 Pearl St, Boulder, CO
+address: 1247 Pleasant St, Boulder, CO
 bookingUrl: https://book.passkey.com/go/DiFilippoDwyer
 photo: ../../assets/images/moxy.jpg
 ---
