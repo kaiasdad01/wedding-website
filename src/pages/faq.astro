@@ -10,26 +10,62 @@ import PageHero from '../components/PageHero.astro';
 import NumberedHeader from '../components/NumberedHeader.astro';
 import CategoryIndex from '../components/CategoryIndex.astro';
 import FaqAccordion from '../components/FaqAccordion.astro';
+import { getNotionFaqs } from '../lib/notion-faqs';
 
-const all = (await getCollection('faqs')).sort(
-  (a, b) => a.data.order - b.data.order,
-);
+// Normalized FAQ item. Carries EITHER answerHtml (from Notion) OR a Content
+// component (from the markdown fallback) — the template renders whichever exists.
+type FaqItem = {
+  id: string;
+  order: number;
+  category: string;
+  categoryOrder: number;
+  question: string;
+  answerHtml: string | null;
+  Content: any | null;
+};
+
+// Notion is the source of truth; markdown is the fallback when Notion is
+// unconfigured or unreachable, so the build never fails on missing credentials.
+const notionFaqs = await getNotionFaqs();
+
+let items: FaqItem[];
+if (notionFaqs) {
+  items = notionFaqs.map((f) => ({ ...f, Content: null }));
+} else {
+  const md = await getCollection('faqs');
+  items = await Promise.all(
+    md.map(async (entry) => {
+      const { Content } = await entry.render();
+      return {
+        id: entry.id,
+        order: entry.data.order,
+        category: entry.data.category,
+        categoryOrder: entry.data.categoryOrder,
+        question: entry.data.question,
+        answerHtml: null,
+        Content,
+      };
+    }),
+  );
+}
+
+const all = items.sort((a, b) => a.order - b.order);
 
 const groupMap = new Map<
   string,
   {
     name: string;
     order: number;
-    items: typeof all;
+    items: FaqItem[];
   }
 >();
 
 for (const entry of all) {
-  const key = entry.data.category;
+  const key = entry.category;
   if (!groupMap.has(key)) {
     groupMap.set(key, {
       name: key,
-      order: entry.data.categoryOrder,
+      order: entry.categoryOrder,
       items: [],
     });
   }
@@ -87,19 +123,18 @@ const indexItems = groups.map((g) => ({
             />
 
             <div class="faq-page__list">
-              {g.items.map(async (entry, i) => {
-                const { Content } = await entry.render();
-                return (
-                  <FaqAccordion
-                    question={entry.data.question}
-                    idx={i}
-                    total={g.items.length}
-                    open={false}
-                  >
-                    <Content />
-                  </FaqAccordion>
-                );
-              })}
+              {g.items.map((entry, i) => (
+                <FaqAccordion
+                  question={entry.question}
+                  idx={i}
+                  total={g.items.length}
+                  open={false}
+                >
+                  {entry.answerHtml
+                    ? <Fragment set:html={entry.answerHtml} />
+                    : <entry.Content />}
+                </FaqAccordion>
+              ))}
             </div>
           </section>
         ))}
