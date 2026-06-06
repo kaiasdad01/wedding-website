@@ -3,6 +3,10 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Daily rebuild so FAQ edits made in the Notion database get published
+  # automatically. ~02:00 America/Denver (08:00 UTC). Cron is UTC.
+  schedule:
+    - cron: '0 8 * * *'
   workflow_dispatch:
 
 permissions:
