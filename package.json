@@ -8,11 +8,17 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "seed:rsvp": "node scripts/seed-rsvp-airtable.mjs"
   },
   "dependencies": {
+    "@astrojs/vercel": "^10.0.8",
     "@notionhq/client": "^5.22.0",
-    "astro": "^5.0.0",
+    "astro": "^6.4.5",
     "sharp": "^0.33.5"
+  },
+  "overrides": {
+    "path-to-regexp": "6.3.0",
+    "ws": "8.21.0"
   }
 }

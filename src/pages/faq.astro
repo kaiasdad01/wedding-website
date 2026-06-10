@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import { site } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SkipLink from '../components/SkipLink.astro';
@@ -35,7 +35,7 @@ if (notionFaqs) {
   const md = await getCollection('faqs');
   items = await Promise.all(
     md.map(async (entry) => {
-      const { Content } = await entry.render();
+      const { Content } = await render(entry);
       return {
         id: entry.id,
         order: entry.data.order,
