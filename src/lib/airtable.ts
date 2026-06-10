@@ -63,6 +63,14 @@ function getEnv(name: 'AIRTABLE_API_KEY' | 'AIRTABLE_BASE_ID'): string | undefin
   return import.meta.env[name] ?? process.env[name];
 }
 
+function normalizeBaseId(value: string): string {
+  const match = value.match(/app[A-Za-z0-9]{14}/);
+  if (!match) {
+    throw new AirtableConfigError();
+  }
+  return match[0];
+}
+
 function normalizeEvent(record: AirtableRecord<RsvpEventFields>): RsvpEvent {
   const { fields } = record;
 
@@ -92,7 +100,7 @@ export class AirtableClient {
     }
 
     this.apiKey = apiKey;
-    this.baseId = baseId;
+    this.baseId = normalizeBaseId(baseId);
   }
 
   async listRecords<TFields>(

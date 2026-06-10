@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 const API_ORIGIN = 'https://api.airtable.com/v0';
 
@@ -145,6 +147,33 @@ const parties = [
   },
 ];
 
+loadDotEnvLocal();
+
+function loadDotEnvLocal() {
+  const envPath = resolve(process.cwd(), '.env.local');
+  let file;
+
+  try {
+    file = readFileSync(envPath, 'utf8');
+  } catch {
+    return;
+  }
+
+  for (const line of file.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+
+    const separator = trimmed.indexOf('=');
+    if (separator === -1) continue;
+
+    const key = trimmed.slice(0, separator).trim();
+    const rawValue = trimmed.slice(separator + 1).trim();
+    const value = rawValue.replace(/^['"]|['"]$/g, '');
+
+    process.env[key] ??= value;
+  }
+}
+
 function requireEnv(name) {
   const value = process.env[name];
   if (!value) {
@@ -154,7 +183,15 @@ function requireEnv(name) {
 }
 
 const apiKey = requireEnv('AIRTABLE_API_KEY');
-const baseId = requireEnv('AIRTABLE_BASE_ID');
+const baseId = normalizeBaseId(requireEnv('AIRTABLE_BASE_ID'));
+
+function normalizeBaseId(value) {
+  const match = value.match(/app[A-Za-z0-9]{14}/);
+  if (!match) {
+    throw new Error('AIRTABLE_BASE_ID must include an Airtable base id starting with app.');
+  }
+  return match[0];
+}
 
 async function airtableRequest(tableName, init, params) {
   const url = new URL(`${API_ORIGIN}/${baseId}/${encodeURIComponent(tableName)}`);

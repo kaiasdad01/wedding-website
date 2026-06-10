@@ -9,6 +9,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "setup:rsvp": "node scripts/setup-rsvp-airtable.mjs",
     "seed:rsvp": "node scripts/seed-rsvp-airtable.mjs"
   },
   "dependencies": {

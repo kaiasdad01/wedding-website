@@ -66,8 +66,14 @@ the Airtable REST API.
 
 ## Seed Data
 
-Create a local seed personal access token with read/write access to this base,
-then run:
+Create a local setup personal access token with schema read/write and data
+read/write access to this base. Then create the tables and fields:
+
+```bash
+AIRTABLE_API_KEY=pat... AIRTABLE_BASE_ID=app... npm run setup:rsvp
+```
+
+After the schema is ready, seed the fake Slice 1 records:
 
 ```bash
 AIRTABLE_API_KEY=pat... AIRTABLE_BASE_ID=app... npm run seed:rsvp
