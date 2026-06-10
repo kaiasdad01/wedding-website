@@ -3,8 +3,12 @@ import {
   AirtableConfigError,
   AirtableRequestError,
   createAirtableClient,
+  type RsvpAttendance,
+  type RsvpEvent,
+  type RsvpGuest,
+  type RsvpParty,
 } from '../../../lib/airtable';
-import { lookupPartyByName } from '../../../lib/rsvp-lookup';
+import { lookupPartyByName, type SanitizedPartyPayload } from '../../../lib/rsvp-lookup';
 
 export const prerender = false;
 
@@ -54,6 +58,41 @@ function jsonResponse(body: unknown, init?: ResponseInit): Response {
   });
 }
 
+/**
+ * Saved answers for a party that already submitted, so a guest can get their
+ * RSVP back just by re-typing their name (the wizard keeps no client state).
+ * Same shape the edit-token load endpoint returns.
+ */
+function buildSelections(
+  payload: SanitizedPartyPayload,
+  data: { parties: RsvpParty[]; guests: RsvpGuest[]; events: RsvpEvent[]; attendance: RsvpAttendance[] },
+) {
+  const party = data.parties.find((p) => p.partyId === payload.id);
+  if (!party) return undefined;
+
+  const partyGuests = data.guests.filter((g) => g.partyRecordId === party.airtableId);
+  const recordToGuestId = new Map(partyGuests.map((g) => [g.airtableId, g.guestId]));
+  const invitedEvents = data.events.filter((e) => party.invitedEventRecordIds.includes(e.airtableId));
+  const recordToEventId = new Map(invitedEvents.map((e) => [e.airtableId, e.eventId]));
+
+  const attendanceByEvent: Record<string, Record<string, boolean>> = {};
+  for (const row of data.attendance) {
+    if (row.partyRecordId !== party.airtableId) continue;
+    const eventId = row.eventRecordId ? recordToEventId.get(row.eventRecordId) : undefined;
+    const guestId = row.guestRecordId ? recordToGuestId.get(row.guestRecordId) : undefined;
+    if (!eventId || !guestId) continue;
+    (attendanceByEvent[eventId] ??= {})[guestId] = row.attending;
+  }
+
+  return {
+    attendance: attendanceByEvent,
+    dietaryNotes: party.dietaryNotes,
+    songRequests: party.songRequests ? party.songRequests.split('\n').filter(Boolean) : [],
+    note: party.note,
+    email: party.email,
+  };
+}
+
 export const GET: APIRoute = async ({ request, url }) => {
   const query = url.searchParams.get('q')?.trim() ?? '';
 
@@ -90,6 +129,18 @@ export const GET: APIRoute = async ({ request, url }) => {
 
     if (result.status === 'not_found') {
       console.info(`[rsvp-lookup] Miss for query: ${query}`);
+    }
+
+    // Prefill already-submitted parties with their saved answers.
+    const matched =
+      result.status === 'found' ? [result.party] : result.status === 'multiple' ? result.parties : [];
+    if (matched.some((p) => p.submitted)) {
+      const attendance = await airtable.listAttendance();
+      for (const payload of matched) {
+        if (!payload.submitted) continue;
+        const selections = buildSelections(payload, { parties, guests, events, attendance });
+        if (selections) (payload as SanitizedPartyPayload & { selections?: unknown }).selections = selections;
+      }
     }
 
     return jsonResponse({ ok: true, ...result });

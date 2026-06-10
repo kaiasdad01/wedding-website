@@ -83,13 +83,23 @@ import PaperTexture from '../components/PaperTexture.astro';
     type WizardState,
   } from '../lib/rsvp-wizard';
 
-  type LookupResponse =
-    | { ok: true; status: 'found'; party: WizardParty & { submitted?: boolean } }
-    | { ok: true; status: 'multiple'; parties: Array<WizardParty & { submitted?: boolean }> }
-    | { ok: true; status: 'not_found'; suggestions: WizardParty[] }
-    | { ok: false; message: string };
+  // Saved answers shipped alongside a submitted party so re-typing your
+  // name restores the RSVP — no client-side session is kept.
+  type SavedSelections = {
+    attendance?: Record<string, Record<string, boolean>>;
+    childCounts?: Record<string, number>;
+    dietaryNotes?: string;
+    songRequests?: string[];
+    note?: string;
+    email?: string;
+  };
+  type LookupParty = WizardParty & { submitted?: boolean; selections?: SavedSelections };
 
-  const STORAGE_KEY = 'rsvp:wizard:v1';
+  type LookupResponse =
+    | { ok: true; status: 'found'; party: LookupParty }
+    | { ok: true; status: 'multiple'; parties: LookupParty[] }
+    | { ok: true; status: 'not_found'; suggestions: LookupParty[] }
+    | { ok: false; message: string };
 
   const lookupCard = document.getElementById('rsvp-lookup-card') as HTMLElement | null;
   const form = document.getElementById('rsvp-lookup-form') as HTMLFormElement | null;
@@ -104,7 +114,7 @@ import PaperTexture from '../components/PaperTexture.astro';
   let party: WizardParty | null = null;
   let state: WizardState | null = null;
   let eventIdx = 0;
-  let lastParties: WizardParty[] = [];
+  let lastParties: LookupParty[] = [];
   let submitted = false;
 
   const CHECK =
@@ -140,55 +150,6 @@ import PaperTexture from '../components/PaperTexture.astro';
     return party.guests.every(
       (guest) => typeof getAttendance(state!, event.id, guest.id) === 'boolean',
     );
-  }
-
-  // ---- Persistence -------------------------------------------------------
-
-  function persist(): void {
-    if (!party || !state) return;
-    try {
-      window.localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ party, state, submitted, eventIdx }),
-      );
-    } catch {
-      /* private mode / quota — wizard still works in-memory */
-    }
-  }
-
-  function clearPersisted(): void {
-    try {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      /* ignore */
-    }
-  }
-
-  function restore(): boolean {
-    let raw: string | null = null;
-    try {
-      raw = window.localStorage.getItem(STORAGE_KEY);
-    } catch {
-      return false;
-    }
-    if (!raw) return false;
-
-    try {
-      const parsed = JSON.parse(raw) as {
-        party?: WizardParty;
-        state?: WizardState;
-        submitted?: boolean;
-        eventIdx?: number;
-      };
-      if (!parsed.party || !parsed.state) return false;
-      party = parsed.party;
-      state = reconcileState(parsed.state, parsed.party);
-      submitted = Boolean(parsed.submitted);
-      eventIdx = clampEventIdx(parsed.eventIdx ?? 0);
-      return true;
-    } catch {
-      return false;
-    }
   }
 
   function clampEventIdx(value: number): number {
@@ -296,12 +257,13 @@ import PaperTexture from '../components/PaperTexture.astro';
 
   // ---- Wizard shell ------------------------------------------------------
 
-  function enterWizard(p: WizardParty): void {
+  function enterWizard(p: LookupParty): void {
     party = p;
-    state = createInitialState(p);
+    // A party that already RSVPed gets their saved answers back, ready to edit.
+    state = p.selections ? buildStateFromSelections(p, p.selections) : createInitialState(p);
+    state.step = FIRST_STEP;
     eventIdx = 0;
     submitted = false;
-    persist();
     showWizard(true);
     render();
   }
@@ -313,7 +275,6 @@ import PaperTexture from '../components/PaperTexture.astro';
   }
 
   function exitToLookup(): void {
-    clearPersisted();
     party = null;
     state = null;
     eventIdx = 0;
@@ -739,7 +700,6 @@ import PaperTexture from '../components/PaperTexture.astro';
       if (response.ok && data?.ok) {
         submitted = true;
         if (party) party.submitted = true;
-        persist();
         render();
         return;
       }
@@ -807,7 +767,6 @@ import PaperTexture from '../components/PaperTexture.astro';
       state = buildStateFromSelections(data.party, data.selections);
       eventIdx = clampEventIdx(data.party.invitedEvents.length - 1);
       submitted = false;
-      persist();
       showWizard(true);
       render();
       return true;
@@ -828,7 +787,6 @@ import PaperTexture from '../components/PaperTexture.astro';
     const guestId = el.dataset.guest ?? '';
     const yes = el.dataset.value === 'yes';
     setAttendance(state, eventId, guestId, yes);
-    persist();
 
     const wrap = el.closest('.toggle');
     if (wrap) {
@@ -866,14 +824,12 @@ import PaperTexture from '../components/PaperTexture.astro';
           } else {
             state.step = 4;
           }
-          persist();
           render();
           break;
         }
         if (canAdvance(state, party, state.step)) {
           if (state.step === 2) eventIdx = 0;
           state.step = Math.min(LAST_STEP, state.step + 1);
-          persist();
           render();
         } else {
           refreshNavState();
@@ -889,7 +845,6 @@ import PaperTexture from '../components/PaperTexture.astro';
         } else {
           state.step = Math.max(FIRST_STEP, state.step - 1);
         }
-        persist();
         render();
         break;
       }
@@ -898,7 +853,6 @@ import PaperTexture from '../components/PaperTexture.astro';
         if (Number.isFinite(target)) {
           state.step = Math.min(LAST_STEP, Math.max(FIRST_STEP, target));
           if (state.step === 3) eventIdx = 0;
-          persist();
           render();
         }
         break;
@@ -912,7 +866,6 @@ import PaperTexture from '../components/PaperTexture.astro';
       case 'edit-again':
         submitted = false;
         state.step = LAST_STEP;
-        persist();
         render();
         break;
       default:
@@ -927,19 +880,15 @@ import PaperTexture from '../components/PaperTexture.astro';
 
     if (action === 'dietary') {
       state.dietaryNotes = el.value;
-      persist();
     } else if (action === 'song') {
       const index = Number(el.dataset.index);
       if (Number.isFinite(index)) {
         state.songRequests[index] = el.value;
-        persist();
       }
     } else if (action === 'note') {
       state.note = el.value;
-      persist();
     } else if (action === 'email') {
       state.email = el.value;
-      persist();
       refreshNavState();
     }
   }
@@ -1005,14 +954,11 @@ import PaperTexture from '../components/PaperTexture.astro';
     });
   }
 
-  // Edit-link (?token=) takes priority; otherwise resume any in-progress
-  // wizard across refresh / back-button.
+  // Edit-link (?token=) prefills the saved RSVP; otherwise every visit
+  // starts at the name search (no client-side session is kept).
   const tokenParam = new URLSearchParams(window.location.search).get('token');
   if (tokenParam) {
     void initFromToken(tokenParam);
-  } else if (restore()) {
-    showWizard(true);
-    render();
   }
 </script>
 
