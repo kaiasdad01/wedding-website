@@ -1,44 +1,52 @@
-name: Deploy to GitHub Pages
+name: Build and deploy to Vercel
+
+# Builds in GitHub Actions — where the Notion FAQ credentials live as repo
+# secrets — then ships the prebuilt output to Vercel production. The hourly
+# cron republishes FAQ edits made in the Notion database (builds are
+# prerendered, so Notion is only read at build time).
+#
+# Replaced the old "Deploy to GitHub Pages" workflow: the RSVP feature needs
+# Vercel's serverless functions, which GitHub Pages can't run.
 
 on:
   push:
     branches: [main]
-  # Daily rebuild so FAQ edits made in the Notion database get published
-  # automatically. ~02:00 America/Denver (08:00 UTC). Cron is UTC.
   schedule:
-    - cron: '0 8 * * *'
+    - cron: '0 * * * *'
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: vercel-deploy
+  cancel-in-progress: true
+
+env:
+  VERCEL_ORG_ID: team_0qbQza13eUH8OfqAZ87TvsH0
+  VERCEL_PROJECT_ID: prj_O2F8H34XbW3vUzWo7cNtjav8HHWG
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install, build, and upload
-        uses: withastro/action@v3
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Pull Vercel project settings
+        run: npx vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build (FAQ content pulled from Notion here)
+        run: npx vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
         env:
-          # FAQ content is pulled from Notion at build time. If these are unset,
-          # the build falls back to the committed markdown (see src/lib/notion-faqs.ts).
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_FAQ_DATA_SOURCE_ID: ${{ vars.NOTION_FAQ_DATA_SOURCE_ID }}
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Deploy prebuilt to Vercel production
+        run: npx vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
