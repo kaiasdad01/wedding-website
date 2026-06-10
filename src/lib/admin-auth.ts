@@ -77,13 +77,26 @@ export function readCookie(request: Request, name: string): string | undefined {
   return undefined;
 }
 
-export function sessionCookie(token: string, ttlMs = DEFAULT_TTL_MS): string {
-  const maxAge = Math.floor(ttlMs / 1000);
-  return `${ADMIN_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=${maxAge}`;
+/** Whether the request is served over HTTPS (so we only set Secure when it
+ *  actually applies — http://localhost would otherwise drop the cookie). */
+export function isSecureRequest(request: Request): boolean {
+  if (request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() === 'https') return true;
+  try {
+    return new URL(request.url).protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
-export function clearCookie(): string {
-  return `${ADMIN_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=0`;
+export function sessionCookie(token: string, secure: boolean, ttlMs = DEFAULT_TTL_MS): string {
+  const maxAge = Math.floor(ttlMs / 1000);
+  const secureFlag = secure ? ' Secure;' : '';
+  return `${ADMIN_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax;${secureFlag} Max-Age=${maxAge}`;
+}
+
+export function clearCookie(secure: boolean): string {
+  const secureFlag = secure ? ' Secure;' : '';
+  return `${ADMIN_COOKIE}=; Path=/; HttpOnly; SameSite=Lax;${secureFlag} Max-Age=0`;
 }
 
 export interface AdminEnv {

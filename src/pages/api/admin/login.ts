@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import {
   createSessionToken,
   getAdminEnv,
+  isSecureRequest,
   passwordMatches,
   sessionCookie,
 } from '../../../lib/admin-auth';
@@ -69,5 +70,5 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const token = createSessionToken(secret, now);
-  return json({ ok: true }, { headers: { 'Set-Cookie': sessionCookie(token) } });
+  return json({ ok: true }, { headers: { 'Set-Cookie': sessionCookie(token, isSecureRequest(request)) } });
 };
