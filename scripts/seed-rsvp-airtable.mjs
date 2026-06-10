@@ -267,7 +267,8 @@ const guestRecords = parties.flatMap((party, partyIndex) => {
   const partyRecord = createdParties[partyIndex];
 
   return party.guests.map((guest) => ({
-    id: uuid(),
+    // `id` is the table's primary field — a display label, not an identifier.
+    id: `${guest.firstName} ${guest.lastName}`.trim(),
     party: [partyRecord.id],
     firstName: guest.firstName,
     lastName: guest.lastName,

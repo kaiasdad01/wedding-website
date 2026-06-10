@@ -104,10 +104,16 @@ export const POST: APIRoute = async ({ request }) => {
       existingChildren.filter((c) => c.partyRecordId === party.airtableId).map((c) => c.airtableId),
     );
 
+    // `id` is each row's primary field in Airtable — write a readable label
+    // so the table doesn't show "Unnamed record".
+    const guestName = new Map(guests.map((g) => [g.airtableId, `${g.firstName} ${g.lastName}`.trim()]));
+    const eventName = new Map(events.map((e) => [e.airtableId, e.name]));
+
     await airtable.createRecords<RsvpAttendanceFields>(
       AIRTABLE_TABLES.attendance,
       plan.attendanceWrites.map((w) => ({
         fields: {
+          id: `${guestName.get(w.guestRecordId) ?? 'Guest'} — ${eventName.get(w.eventRecordId) ?? 'Event'} (${w.attending ? 'Yes' : 'No'})`,
           party: [w.partyRecordId],
           guest: [w.guestRecordId],
           event: [w.eventRecordId],
@@ -118,7 +124,12 @@ export const POST: APIRoute = async ({ request }) => {
     await airtable.createRecords<RsvpChildAttendanceFields>(
       AIRTABLE_TABLES.childAttendance,
       plan.childWrites.map((w) => ({
-        fields: { party: [w.partyRecordId], event: [w.eventRecordId], count: w.count },
+        fields: {
+          id: `${party.displayName} — ${eventName.get(w.eventRecordId) ?? 'Event'} (${w.count} kid${w.count === 1 ? '' : 's'})`,
+          party: [w.partyRecordId],
+          event: [w.eventRecordId],
+          count: w.count,
+        },
       })),
     );
 

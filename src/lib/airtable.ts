@@ -73,6 +73,7 @@ export interface RsvpAttendanceFields {
 }
 
 export interface RsvpChildAttendanceFields {
+  id?: string;
   party?: string[];
   event?: string[];
   count?: number;
@@ -183,7 +184,9 @@ function normalizeGuest(record: AirtableRecord<RsvpGuestFields>): RsvpGuest {
 
   return {
     airtableId: record.id,
-    guestId: fields.id ?? record.id,
+    // The `id` field is a human-readable label (full name) for the Airtable
+    // UI; the stable identifier is always the record id.
+    guestId: record.id,
     partyRecordId: fields.party?.[0] ?? null,
     firstName: fields.firstName ?? '',
     lastName: fields.lastName ?? '',

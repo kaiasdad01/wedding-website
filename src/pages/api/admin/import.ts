@@ -94,7 +94,8 @@ export const POST: APIRoute = async ({ request }) => {
         isPlusOne: g.isPlusOne,
       };
       if (g.existingRecordId) guestUpdates.push({ id: g.existingRecordId, fields });
-      else guestCreates.push({ fields: { id: crypto.randomUUID(), ...fields } });
+      // `id` is a display label for the Airtable UI (primary field), not an identifier.
+      else guestCreates.push({ fields: { id: `${g.firstName} ${g.lastName}`.trim(), ...fields } });
     }
     await airtable.createRecords<RsvpGuestFields>(AIRTABLE_TABLES.guest, guestCreates);
     await airtable.updateRecords<RsvpGuestFields>(AIRTABLE_TABLES.guest, guestUpdates);

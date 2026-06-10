@@ -216,7 +216,8 @@ const partyRecordId = new Map(createdParties.map((r) => [r.fields.id, r.id]));
 
 const guestCreates = rows.map((row) => ({
   fields: {
-    id: randomUUID(),
+    // `id` is the table's primary field — a display label, not an identifier.
+    id: `${row.firstName} ${row.lastName}`.trim(),
     party: [partyRecordId.get(row.partyId)],
     firstName: row.firstName,
     lastName: row.lastName,

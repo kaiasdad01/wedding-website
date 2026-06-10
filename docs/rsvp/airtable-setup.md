@@ -38,7 +38,7 @@ the Airtable REST API.
 
 | Field | Type |
 | --- | --- |
-| `id` | Single line text |
+| `id` | Single line text — display label (full name); the app keys guests by Airtable record id |
 | `party` | Link to `Party`, one record |
 | `firstName` | Single line text |
 | `lastName` | Single line text |
@@ -49,6 +49,7 @@ the Airtable REST API.
 
 | Field | Type |
 | --- | --- |
+| `id` | Single line text — display label written at submit time, e.g. "Kaia Dwyfilippo — Welcome Event (Yes)" |
 | `party` | Link to `Party`, one record |
 | `guest` | Link to `Guest`, one record |
 | `event` | Link to `Event`, one record |
@@ -58,6 +59,7 @@ the Airtable REST API.
 
 | Field | Type |
 | --- | --- |
+| `id` | Single line text — display label written at submit time |
 | `party` | Link to `Party`, one record |
 | `event` | Link to `Event`, one record |
 | `count` | Number |
