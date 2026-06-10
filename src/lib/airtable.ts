@@ -368,6 +368,35 @@ export class AirtableClient {
     await this.writeRequest(tableName, 'POST', records);
   }
 
+  /** Create records and return them (with assigned ids) for follow-up links. */
+  async createRecordsReturning<TFields>(
+    tableName: string,
+    records: Array<{ fields: TFields }>,
+  ): Promise<AirtableRecord<TFields>[]> {
+    const created: AirtableRecord<TFields>[] = [];
+    for (let i = 0; i < records.length; i += 10) {
+      const batch = records.slice(i, i + 10);
+      const url = `${API_ORIGIN}/${encodeURIComponent(this.baseId)}/${encodeURIComponent(tableName)}`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${this.apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ records: batch, typecast: true }),
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new AirtableRequestError(
+          response.status,
+          body?.error?.message ?? body?.error?.type ?? `Airtable create failed (${response.status}).`,
+        );
+      }
+      created.push(...((body?.records ?? []) as AirtableRecord<TFields>[]));
+    }
+    return created;
+  }
+
   async updateRecords<TFields>(
     tableName: string,
     records: Array<{ id: string; fields: TFields }>,
