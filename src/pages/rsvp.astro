@@ -592,6 +592,7 @@ import PaperTexture from '../components/PaperTexture.astro';
       : '';
 
     const emailValid = canAdvance(state, party, 5);
+    const sendLabel = party.submitted ? 'Update our RSVP' : 'Send our RSVP';
 
     return `
       <p class="wizard__lead">Here's everything — edit anything before you send.</p>
@@ -629,9 +630,11 @@ import PaperTexture from '../components/PaperTexture.astro';
         <span class="field__hint" id="email-hint">We'll send your RSVP recap and any updates here.</span>
       </label>
 
+      <p class="wizard__hint" id="submit-status" role="alert" hidden></p>
+
       ${navMarkup({
         back: { action: 'back', label: 'Back' },
-        next: { action: 'submit', label: 'Send our RSVP', disabled: !emailValid },
+        next: { action: 'submit', label: sendLabel, disabled: !emailValid },
       })}
     `;
   }
@@ -685,17 +688,148 @@ import PaperTexture from '../components/PaperTexture.astro';
     }
   }
 
-  // ---- Submit seam (Slice 4 replaces the body with POST /api/rsvp/submit) -
+  // ---- Submit -----------------------------------------------------------
 
-  function submitRsvp(): void {
+  function buildSubmissionBody(): unknown {
+    if (!party || !state) return null;
+    const attendances: Array<{ guestId: string; eventId: string; attending: boolean }> = [];
+    for (const event of party.invitedEvents) {
+      for (const guest of party.guests) {
+        const value = getAttendance(state, event.id, guest.id);
+        if (typeof value === 'boolean') {
+          attendances.push({ guestId: guest.id, eventId: event.id, attending: value });
+        }
+      }
+    }
+    const children = Object.entries(state.childCounts)
+      .map(([eventId, count]) => ({ eventId, count }))
+      .filter((row) => row.count > 0);
+
+    return {
+      partyId: party.id,
+      email: state.email,
+      attendances,
+      children,
+      dietaryByGuest: state.dietary,
+      songRequests: state.songRequests,
+      note: state.note,
+    };
+  }
+
+  function setSubmitStatus(message: string): void {
+    const status = wizardBody?.querySelector('#submit-status') as HTMLElement | null;
+    if (!status) return;
+    status.textContent = message;
+    status.hidden = message.length === 0;
+  }
+
+  async function submitRsvp(): Promise<void> {
     if (!party || !state) return;
     if (!canAdvance(state, party, 5)) {
       refreshNavState();
       return;
     }
-    submitted = true;
-    persist();
-    render();
+
+    const submit = wizardBody?.querySelector('[data-action="submit"]') as HTMLButtonElement | null;
+    if (submit) {
+      submit.disabled = true;
+      submit.textContent = 'Sending...';
+    }
+    setSubmitStatus('');
+
+    try {
+      const response = await fetch('/api/rsvp/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(buildSubmissionBody()),
+      });
+      const data = (await response.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
+
+      if (response.ok && data?.ok) {
+        submitted = true;
+        if (party) party.submitted = true;
+        persist();
+        render();
+        return;
+      }
+
+      // Non-destructive failure: keep all entered data, let them retry.
+      setSubmitStatus(data?.message ?? "We couldn't save your RSVP. Please try again.");
+    } catch {
+      setSubmitStatus('RSVP submission is unavailable right now. Please try again in a moment.');
+    } finally {
+      if (submit && !submitted) {
+        submit.disabled = false;
+        submit.textContent = party?.submitted ? 'Update our RSVP' : 'Send our RSVP';
+      }
+    }
+  }
+
+  // ---- Edit-link prefill (load by editToken) -----------------------------
+
+  function buildStateFromSelections(p: WizardParty, selections: {
+    attendance?: Record<string, Record<string, boolean>>;
+    childCounts?: Record<string, number>;
+    dietary?: Record<string, { tags: string[]; severity: string; note: string }>;
+    songRequests?: string[];
+    note?: string;
+    email?: string;
+  }): WizardState {
+    const next = createInitialState(p);
+    for (const [eventId, perGuest] of Object.entries(selections.attendance ?? {})) {
+      for (const [guestId, attending] of Object.entries(perGuest)) {
+        if (next.attendance[eventId]) next.attendance[eventId][guestId] = Boolean(attending);
+      }
+    }
+    for (const [eventId, count] of Object.entries(selections.childCounts ?? {})) {
+      if (eventId in next.childCounts) next.childCounts[eventId] = Number(count) || 0;
+    }
+    for (const [guestId, d] of Object.entries(selections.dietary ?? {})) {
+      if (next.dietary[guestId]) {
+        next.dietary[guestId] = {
+          tags: d.tags ?? [],
+          severity: (d.severity as GuestDietary['severity']) ?? 'none',
+          note: d.note ?? '',
+        };
+      }
+    }
+    next.songRequests = (selections.songRequests ?? []).slice(0, MAX_SONG_REQUESTS);
+    next.note = selections.note ?? '';
+    next.email = selections.email ?? '';
+    next.step = LAST_STEP;
+    return reconcileState(next, p);
+  }
+
+  async function initFromToken(token: string): Promise<boolean> {
+    try {
+      const response = await fetch(`/api/rsvp/load?token=${encodeURIComponent(token)}`, {
+        headers: { Accept: 'application/json' },
+      });
+      const data = (await response.json().catch(() => null)) as
+        | { ok: true; party: WizardParty & { submitted?: boolean }; selections: Parameters<typeof buildStateFromSelections>[1] }
+        | { ok: false; message?: string }
+        | null;
+
+      if (!data || !data.ok) {
+        if (result) {
+          result.innerHTML = `
+            <div class="lookup-result__panel lookup-result__panel--error">
+              <p>${escapeHtml((data && 'message' in data && data.message) || 'This edit link is no longer valid.')}</p>
+            </div>`;
+        }
+        return false;
+      }
+
+      party = data.party;
+      state = buildStateFromSelections(data.party, data.selections);
+      submitted = false;
+      persist();
+      showWizard(true);
+      render();
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   // ---- Event wiring ------------------------------------------------------
@@ -877,8 +1011,12 @@ import PaperTexture from '../components/PaperTexture.astro';
     });
   }
 
-  // Resume an in-progress wizard across refresh / back-button.
-  if (restore()) {
+  // Edit-link (?token=) takes priority; otherwise resume any in-progress
+  // wizard across refresh / back-button.
+  const tokenParam = new URLSearchParams(window.location.search).get('token');
+  if (tokenParam) {
+    void initFromToken(tokenParam);
+  } else if (restore()) {
     showWizard(true);
     render();
   }
