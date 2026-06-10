@@ -105,6 +105,28 @@ export const rsvpCopy = {
     submitUnavailable: 'RSVP submission is unavailable right now. Please try again in a moment.',
     invalidToken: 'This edit link is no longer valid.',
   },
+
+  // Confirmation email (sent via Resend after an RSVP is submitted)
+  email: {
+    subjectAccepted: 'Your RSVP is in — Jillian & Matt',
+    subjectDeclined: "We'll miss you — RSVP received",
+    wordmark: 'Jillian & Matt',
+    subtitle: 'Lyons, Colorado · September 2026',
+    introAccepted:
+      "Thank you! Here's the RSVP we have on file. You can change it any time with the button below.",
+    introDeclined:
+      "We're so sorry you can't make it — thank you for letting us know. We'll miss you!",
+    partyLabel: 'Party:',
+    noOneAttending: 'No one from your party',
+    songsLabel: 'Song requests:',
+    noteLabel: 'Your note:',
+    dietaryLabel: 'Dietary notes:',
+    editButton: 'Edit your RSVP',
+    footerPrompt: 'Planning your trip?',
+    footerStay: 'Where to stay',
+    footerHotel: 'Hotel block',
+    footerBoulder: 'Around Boulder',
+  },
 } as const;
 
 /** Replace {token} placeholders with live values. */

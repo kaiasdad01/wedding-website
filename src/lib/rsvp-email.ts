@@ -2,8 +2,11 @@
 // rendering are pure and unit-tested; sendConfirmationEmail talks to Resend and
 // no-ops gracefully when RESEND_API_KEY is absent (so submit still succeeds
 // before the email domain is verified).
+import { rsvpCopy } from '../data/rsvp-copy';
 import type { RsvpEvent, RsvpGuest, RsvpParty } from './airtable';
 import type { SubmissionPlan } from './rsvp-submit';
+
+const emailCopy = rsvpCopy.email;
 
 export interface RecapEvent {
   name: string;
@@ -109,16 +112,14 @@ export function renderConfirmationEmail(model: RecapModel): {
   html: string;
   text: string;
 } {
-  const subject = model.declineAll
-    ? "We'll miss you — RSVP received"
-    : 'Your RSVP is in — Jillian & Matt';
+  const subject = model.declineAll ? emailCopy.subjectDeclined : emailCopy.subjectAccepted;
 
   const eventRows = model.events
     .map((event) => {
       const who = event.attending.length
         ? escapeHtml(event.attending.join(', ')) +
           (event.childCount > 0 ? ` <em>+ ${event.childCount} child${event.childCount === 1 ? '' : 'ren'}</em>` : '')
-        : '<span style="color:#7A8F7A;font-style:italic;">No one from your party</span>';
+        : `<span style="color:#7A8F7A;font-style:italic;">${escapeHtml(emailCopy.noOneAttending)}</span>`;
       return `
         <tr>
           <td style="padding:10px 0;border-bottom:1px solid #e7ddc9;">
@@ -131,18 +132,16 @@ export function renderConfirmationEmail(model: RecapModel): {
     .join('');
 
   const songs = model.songRequests.length
-    ? `<p style="margin:0 0 6px;"><strong>Song requests:</strong> ${escapeHtml(model.songRequests.join(' · '))}</p>`
+    ? `<p style="margin:0 0 6px;"><strong>${escapeHtml(emailCopy.songsLabel)}</strong> ${escapeHtml(model.songRequests.join(' · '))}</p>`
     : '';
   const note = model.note
-    ? `<p style="margin:0 0 6px;"><strong>Your note:</strong> ${escapeHtml(model.note)}</p>`
+    ? `<p style="margin:0 0 6px;"><strong>${escapeHtml(emailCopy.noteLabel)}</strong> ${escapeHtml(model.note)}</p>`
     : '';
   const dietary = model.dietaryNotes.trim()
-    ? `<p style="margin:0 0 6px;"><strong>Dietary notes:</strong> ${escapeHtml(model.dietaryNotes.trim())}</p>`
+    ? `<p style="margin:0 0 6px;"><strong>${escapeHtml(emailCopy.dietaryLabel)}</strong> ${escapeHtml(model.dietaryNotes.trim())}</p>`
     : '';
 
-  const intro = model.declineAll
-    ? "We're so sorry you can't make it — thank you for letting us know. We'll miss you!"
-    : "Thank you! Here's the RSVP we have on file. You can change it any time with the button below.";
+  const intro = model.declineAll ? emailCopy.introDeclined : emailCopy.introAccepted;
 
   const html = `<!doctype html>
 <html>
@@ -153,11 +152,11 @@ export function renderConfirmationEmail(model: RecapModel): {
         <tr><td style="padding:32px 36px;">
           <div style="text-align:center;margin-bottom:20px;">
             <div style="display:inline-block;width:64px;height:64px;line-height:64px;border:1px solid #d4997a;color:#6e1f2a;font-size:18px;letter-spacing:1px;">J&amp;M</div>
-            <h1 style="margin:14px 0 2px;color:#6e1f2a;font-weight:normal;font-size:26px;">Jillian &amp; Matt</h1>
-            <p style="margin:0;color:#7A8F7A;font-style:italic;">Lyons, Colorado · September 2026</p>
+            <h1 style="margin:14px 0 2px;color:#6e1f2a;font-weight:normal;font-size:26px;">${escapeHtml(emailCopy.wordmark)}</h1>
+            <p style="margin:0;color:#7A8F7A;font-style:italic;">${escapeHtml(emailCopy.subtitle)}</p>
           </div>
           <p style="font-size:16px;line-height:1.6;">${escapeHtml(intro)}</p>
-          <p style="font-size:15px;color:#7A8F7A;margin:0 0 18px;">Party: <strong style="color:#6e1f2a;">${escapeHtml(model.partyDisplayName)}</strong></p>
+          <p style="font-size:15px;color:#7A8F7A;margin:0 0 18px;">${escapeHtml(emailCopy.partyLabel)} <strong style="color:#6e1f2a;">${escapeHtml(model.partyDisplayName)}</strong></p>
 
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${eventRows}</table>
 
@@ -166,14 +165,14 @@ export function renderConfirmationEmail(model: RecapModel): {
           </div>
 
           <div style="text-align:center;margin:28px 0 8px;">
-            <a href="${escapeHtml(model.links.edit)}" style="display:inline-block;background:#6e1f2a;color:#fff8ee;text-decoration:none;padding:12px 28px;letter-spacing:1px;text-transform:uppercase;font-size:13px;">Edit your RSVP</a>
+            <a href="${escapeHtml(model.links.edit)}" style="display:inline-block;background:#6e1f2a;color:#fff8ee;text-decoration:none;padding:12px 28px;letter-spacing:1px;text-transform:uppercase;font-size:13px;">${escapeHtml(emailCopy.editButton)}</a>
           </div>
 
           <p style="text-align:center;font-size:14px;color:#7A8F7A;margin:18px 0 0;">
-            Planning your trip?
-            <a href="${escapeHtml(model.links.stay)}" style="color:#6e1f2a;">Where to stay</a> ·
-            <a href="${escapeHtml(model.links.hotel)}" style="color:#6e1f2a;">Hotel block</a> ·
-            <a href="${escapeHtml(model.links.boulder)}" style="color:#6e1f2a;">Around Boulder</a>
+            ${escapeHtml(emailCopy.footerPrompt)}
+            <a href="${escapeHtml(model.links.stay)}" style="color:#6e1f2a;">${escapeHtml(emailCopy.footerStay)}</a> ·
+            <a href="${escapeHtml(model.links.hotel)}" style="color:#6e1f2a;">${escapeHtml(emailCopy.footerHotel)}</a> ·
+            <a href="${escapeHtml(model.links.boulder)}" style="color:#6e1f2a;">${escapeHtml(emailCopy.footerBoulder)}</a>
           </p>
         </td></tr>
       </table>
@@ -185,19 +184,19 @@ export function renderConfirmationEmail(model: RecapModel): {
   const textLines = [
     intro,
     '',
-    `Party: ${model.partyDisplayName}`,
+    `${emailCopy.partyLabel} ${model.partyDisplayName}`,
     '',
     ...model.events.map(
       (e) =>
         `${e.name} (${[e.day, e.time, e.venue].filter(Boolean).join(', ')}): ${
-          e.attending.length ? e.attending.join(', ') : 'no one from your party'
+          e.attending.length ? e.attending.join(', ') : emailCopy.noOneAttending.toLowerCase()
         }${e.childCount > 0 ? ` + ${e.childCount} child(ren)` : ''}`,
     ),
     songs ? `Songs: ${model.songRequests.join(' · ')}` : '',
     dietary ? `Dietary notes: ${model.dietaryNotes.trim()}` : '',
     note ? `Note: ${model.note}` : '',
     '',
-    `Edit your RSVP: ${model.links.edit}`,
+    `${emailCopy.editButton}: ${model.links.edit}`,
   ].filter((line) => line !== '');
 
   return { subject, html, text: textLines.join('\n') };
