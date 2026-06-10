@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
+    "test": "node --import tsx --test tests/*.test.ts",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
@@ -21,5 +22,8 @@
   "overrides": {
     "path-to-regexp": "6.3.0",
     "ws": "8.21.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.22.4"
   }
 }
