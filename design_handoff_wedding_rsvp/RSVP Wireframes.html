@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jillian & Matt — RSVP Wireframes</title>
+<link rel="stylesheet" href="wireframe.css">
+</head>
+<body class="show-notes">
+
+<!-- ===================== HEADER ===================== -->
+<header class="doc-head">
+  <div class="titles">
+    <h1>Jillian &amp; Matt — RSVP</h1>
+    <p>Lo-fi wireframes · 5 flow directions to explore · Sept 24–26, 2026</p>
+  </div>
+  <div class="controls">
+    <span class="stamp">work in progress</span>
+    <button class="toggle-btn" id="t-notes" aria-pressed="true">✎ Annotations</button>
+    <button class="toggle-btn" id="t-color" aria-pressed="true">◐ Color</button>
+  </div>
+</header>
+
+<!-- ===================== TABS ===================== -->
+<nav class="tabs" id="tabs">
+  <button class="tab" data-tab="ov"><span class="dot">★</span> Overview</button>
+  <button class="tab active" data-tab="a"><span class="dot">A</span> Guided Wizard ✦</button>
+  <button class="tab" data-tab="b"><span class="dot">B</span> Single Scroll</button>
+  <button class="tab" data-tab="c"><span class="dot">C</span> Grid / Matrix</button>
+  <button class="tab" data-tab="d"><span class="dot">D</span> Guest Cards</button>
+  <button class="tab" data-tab="e"><span class="dot">E</span> Conversational</button>
+</nav>
+
+<!-- ===================== OVERVIEW ===================== -->
+<section class="panel" data-panel="ov">
+
+  <div class="entry-band">
+    <div class="browser">
+      <div class="bbar"><i></i><i></i><i></i></div>
+      <div class="bbody">
+        <div class="mono">jillianandmatt.com</div>
+        <div class="ph" style="width:90%;height:40px;">hero photo</div>
+        <div class="btn primary sm" style="box-shadow:none;">RSVP →</div>
+      </div>
+    </div>
+    <div class="explain">
+      <h3>Shared starting point</h3>
+      <p>Every direction below begins the same way: a guest is browsing the wedding website and taps the <b>RSVP</b> button, which scrolls/links into the RSVP experience. The five directions differ in <i>how the RSVP itself is structured</i> — they all capture the exact same data.</p>
+    </div>
+  </div>
+
+  <div class="panel-head">
+    <span class="kicker">Pick a lane</span>
+    <h2>Five ways to run the RSVP</h2>
+    <p>Each captures: party lookup → attendance (Yes/No) for all 3 events per guest → dietary, song request &amp; a note → confirmation with a summary they can edit later. Tap a card (or a tab) to open the full wireframe.</p>
+  </div>
+
+  <div class="ov-grid">
+    <div class="ov-card" data-go="a">
+      <div class="badge">A</div>
+      <h3>Guided Wizard</h3>
+      <p>One thing per screen with progress dots. Search → confirm party → one event at a time → questions → done. Hand-holdy and foolproof.</p>
+      <div class="mini-tags"><span>Step-by-step</span><span>Lowest effort</span></div>
+    </div>
+    <div class="ov-card" data-go="b">
+      <div class="badge">B</div>
+      <h3>Single Scroll</h3>
+      <p>Search reveals one long page: party up top, a card per event, then questions, then submit. Everything visible at once.</p>
+      <div class="mini-tags"><span>One page</span><span>Event cards</span></div>
+    </div>
+    <div class="ov-card" data-go="c">
+      <div class="badge">C</div>
+      <h3>Grid / Matrix</h3>
+      <p>A compact people × events table — tick Yes/No in the grid. Fastest for big parties; shines on desktop.</p>
+      <div class="mini-tags"><span>Table</span><span>Desktop-friendly</span></div>
+    </div>
+    <div class="ov-card" data-go="d">
+      <div class="badge">D</div>
+      <h3>Guest Cards</h3>
+      <p>One card per person; inside each, the 3 events to toggle. Feels personal — good when guests have different invites.</p>
+      <div class="mini-tags"><span>Per person</span><span>Flexible invites</span></div>
+    </div>
+    <div class="ov-card" data-go="e">
+      <div class="badge">E</div>
+      <h3>Conversational</h3>
+      <p>A friendly chat asks one question at a time. Most charming &amp; mobile-native, slightly more taps.</p>
+      <div class="mini-tags"><span>Chat-style</span><span>Most playful</span></div>
+    </div>
+    <div class="ov-card" style="cursor:default;border-style:dashed;background:transparent;box-shadow:none;">
+      <div class="badge" style="border-color:var(--accent-2);color:var(--accent-2);background:color-mix(in oklch,var(--accent-2) 12%,#fff);">?</div>
+      <h3>How to read these</h3>
+      <p>Grey striped boxes = photos to drop in later. Dashed pink = notes &amp; decisions for us. Toggle both off with the buttons up top.</p>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="key"><span class="sw" style="background:var(--accent);border-color:var(--accent-ink);"></span> “Yes / attending”</div>
+    <div class="key"><span class="sw" style="background:var(--ink);"></span> “No / not attending”</div>
+    <div class="key"><span class="sw" style="background:repeating-linear-gradient(45deg,var(--paper-2) 0 5px,transparent 5px 10px);"></span> photo placeholder</div>
+    <div class="key"><span class="note" style="position:static;padding-left:18px;">pink = a decision for us</span></div>
+  </div>
+</section>
+
+<!-- ===================== A · GUIDED WIZARD ===================== -->
+<section class="panel active" data-panel="a">
+  <div class="panel-head">
+    <span class="kicker">Direction A</span>
+    <h2>Guided Wizard — one step at a time</h2>
+    <p>The RSVP feels like a short, friendly form. Guests never see more than one decision at once, with progress dots so they always know how far they have to go. Hardest to get wrong, best for less tech-comfy guests.</p>
+    <div class="tag-row">
+      <span class="tag good">Lowest cognitive load</span>
+      <span class="tag">Great on phones</span>
+      <span class="tag">5–6 short screens</span>
+    </div>
+  </div>
+
+  <div class="flow">
+    <!-- 1 search -->
+    <div class="step">
+      <div class="step-cap"><b>1</b> Find invite</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr">
+        <span class="eyebrow">RSVP</span>
+        <h3>Let's find your<br>invitation</h3>
+        <p class="sub">Type the name on your invite — one person can RSVP for the whole party.</p>
+        <div class="lbl">Your name</div>
+        <div class="field">Linda Di Filippo<span class="cursor"></span></div>
+        <div class="btn primary block">Find my invite →</div>
+        <div class="ph" style="margin-top:auto;height:60px;">couple photo / monogram</div>
+      </div></div>
+      <div class="note">If no match → suggest close spellings, then “email us”.</div>
+    </div>
+    <div class="arrow">➝</div>
+
+    <!-- 2 confirm party -->
+    <div class="step">
+      <div class="step-cap"><b>2</b> Confirm party</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr">
+        <span class="eyebrow">We found you!</span>
+        <h3>Here's your party</h3>
+        <div class="person"><div class="who"><div class="avatar">L</div><div class="name">Linda Di Filippo</div></div></div>
+        <div class="person"><div class="who"><div class="avatar">P</div><div class="name">Pat Di Filippo</div></div></div>
+        <p class="sub">Not your party? <u>Search again</u></p>
+        <div class="btn primary block" style="margin-top:auto;">Yes, that's us →</div>
+        <div class="btn ghost block sm">This isn't right</div>
+      </div></div>
+      <div class="note">Names come from our guest list — guests can't add people here.</div>
+    </div>
+    <div class="arrow">➝</div>
+
+    <!-- 3 event step -->
+    <div class="step">
+      <div class="step-cap"><b>3</b> Event · 1 of 3</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr">
+        <div class="dots"><i class="on"></i><i></i><i></i></div>
+        <div class="ph" style="height:74px;">Welcome Drinks photo</div>
+        <div>
+          <div class="etitle" style="font-family:var(--hand);font-size:23px;font-weight:700;">Welcome Drinks</div>
+          <div class="emeta" style="font-size:11.5px;color:var(--ink-soft);">Thu, Sept 24 · 6:00–10:00 pm</div>
+          <div class="emeta" style="font-size:11.5px;color:var(--ink-soft);">📍 [Venue name], [City]</div>
+        </div>
+        <p class="sub">Who's coming?</p>
+        <div class="person"><div class="who"><div class="avatar">L</div><div class="name">Linda</div></div>
+          <div class="yn"><span class="on-yes">Yes</span><span>No</span></div></div>
+        <div class="person"><div class="who"><div class="avatar">P</div><div class="name">Pat</div></div>
+          <div class="yn"><span>Yes</span><span class="on-no">No</span></div></div>
+        <div class="btn primary block" style="margin-top:auto;">Next: Reception →</div>
+      </div></div>
+      <div class="note">Each guest gets their own Yes/No — defaults blank, must choose.</div>
+    </div>
+    <div class="arrow">➝</div>
+
+    <!-- 4 ghost events 2&3 -->
+    <div class="step">
+      <div class="step-cap"><b>4</b> …repeat ×2</div>
+      <div class="ghost-stack">
+        <div class="frame phone ghost2"><div class="notch"></div><div class="scr"></div></div>
+        <div class="frame phone ghost"><div class="notch"></div><div class="scr"></div></div>
+        <div class="frame phone"><div class="notch"></div><div class="scr">
+          <div class="dots"><i class="done"></i><i class="done"></i><i class="on"></i></div>
+          <div class="ph" style="height:74px;">Brewery Day photo</div>
+          <div>
+            <div class="etitle" style="font-family:var(--hand);font-size:23px;font-weight:700;">Brewery Day</div>
+            <div class="emeta" style="font-size:11.5px;color:var(--ink-soft);">Sat, Sept 26 · 1:00–4:00 pm</div>
+            <div class="emeta" style="font-size:11.5px;color:var(--ink-soft);">📍 [Brewery name], [City]</div>
+          </div>
+          <p class="sub">Who's coming?</p>
+          <div class="person"><div class="who"><div class="avatar">L</div><div class="name">Linda</div></div>
+            <div class="yn"><span class="on-yes">Yes</span><span>No</span></div></div>
+          <div class="person"><div class="who"><div class="avatar">P</div><div class="name">Pat</div></div>
+            <div class="yn"><span class="on-yes">Yes</span><span>No</span></div></div>
+          <div class="btn primary block" style="margin-top:auto;">Next: A few questions →</div>
+        </div></div>
+      </div>
+      <div class="note">Reception is screen 2 of 3 — same layout, swapped photo &amp; date.</div>
+    </div>
+    <div class="arrow">➝</div>
+
+    <!-- 5 questions -->
+    <div class="step">
+      <div class="step-cap"><b>5</b> Questions</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr">
+        <span class="eyebrow">Almost done</span>
+        <h3>A few last things</h3>
+        <div class="lbl">Dietary restrictions?</div>
+        <div class="field tall">e.g. Pat — vegetarian</div>
+        <div class="lbl">A song for the playlist?</div>
+        <div class="field">artist — title</div>
+        <div class="lbl">Anything for Jillian &amp; Matt?</div>
+        <div class="field tall">leave a note…</div>
+        <div class="btn primary block" style="margin-top:auto;">Send RSVP ✓</div>
+      </div></div>
+      <div class="note">All party-level — asked once, not per person.</div>
+    </div>
+    <div class="arrow">➝</div>
+
+    <!-- 6 confirm -->
+    <div class="step">
+      <div class="step-cap"><b>6</b> Done</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr">
+        <div class="ph" style="height:60px;border-style:solid;border-color:var(--accent);color:var(--accent-ink);">✓ sent</div>
+        <h3>Thank you!</h3>
+        <p class="sub">Here's what we've got. Need to change something? Just come back to this page and search your name again — anytime before Sept 1.</p>
+        <div class="sumline"><span>Welcome Drinks</span><span><b>Linda</b> <span class="pill yes">Yes</span> · <b>Pat</b> <span class="pill no">No</span></span></div>
+        <div class="sumline"><span>Reception</span><span class="pill yes">Both yes</span></div>
+        <div class="sumline"><span>Brewery Day</span><span class="pill yes">Both yes</span></div>
+        <div class="btn block sm" style="margin-top:auto;">Edit my RSVP</div>
+      </div></div>
+      <div class="callout"><b>How to edit</b>No accounts or links to lose — guests just return to the RSVP page and search their name again. Their saved answers reappear, ready to change.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== B · SINGLE SCROLL ===================== -->
+<section class="panel" data-panel="b">
+  <div class="panel-head">
+    <span class="kicker">Direction B</span>
+    <h2>Single Scroll — everything on one page</h2>
+    <p>After the search, the whole RSVP unfolds as one scrollable page: party at the top, a card for each event, then the questions, then one submit button. Guests can see and review everything before sending — no “where am I?” feeling.</p>
+    <div class="tag-row">
+      <span class="tag good">Everything visible</span>
+      <span class="tag">Easy to review</span>
+      <span class="tag">Familiar form feel</span>
+    </div>
+  </div>
+
+  <div class="flow">
+    <!-- 1 search -->
+    <div class="step">
+      <div class="step-cap"><b>1</b> Find invite</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr">
+        <span class="eyebrow">RSVP</span>
+        <h3>Find your<br>invitation</h3>
+        <p class="sub">One RSVP covers your whole party.</p>
+        <div class="field">Linda Di Filippo<span class="cursor"></span></div>
+        <div class="btn primary block">Find my invite →</div>
+        <div class="ph" style="margin-top:auto;height:120px;">venue photo</div>
+      </div></div>
+    </div>
+    <div class="arrow">➝</div>
+
+    <!-- 2 the long page -->
+    <div class="step">
+      <div class="step-cap"><b>2</b> The whole page (scrolls)</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr" style="min-height:600px;">
+        <span class="eyebrow">Welcome, Di Filippos</span>
+        <h3>Your RSVP</h3>
+        <p class="sub">Party of 2 · Linda &amp; Pat — answer for each below.</p>
+
+        <div class="ecard">
+          <div class="ehd"><div class="ethumb"></div><div><div class="etitle">Welcome Drinks</div><div class="emeta">Thu Sept 24 · 6–10 pm</div></div></div>
+          <div class="person"><div class="who"><div class="avatar">L</div><div class="name">Linda</div></div><div class="yn"><span class="on-yes">Yes</span><span>No</span></div></div>
+          <div class="person"><div class="who"><div class="avatar">P</div><div class="name">Pat</div></div><div class="yn"><span>Yes</span><span class="on-no">No</span></div></div>
+        </div>
+
+        <div class="ecard">
+          <div class="ehd"><div class="ethumb"></div><div><div class="etitle">Reception</div><div class="emeta">Fri Sept 25 · 5–10 pm</div></div></div>
+          <div class="person"><div class="who"><div class="avatar">L</div><div class="name">Linda</div></div><div class="yn"><span class="on-yes">Yes</span><span>No</span></div></div>
+          <div class="person"><div class="who"><div class="avatar">P</div><div class="name">Pat</div></div><div class="yn"><span class="on-yes">Yes</span><span>No</span></div></div>
+        </div>
+
+        <div class="ecard" style="opacity:.55;border-style:dashed;">
+          <div class="ehd"><div class="ethumb"></div><div><div class="etitle">Brewery Day</div><div class="emeta">Sat Sept 26 · 1–4 pm</div></div></div>
+          <div class="mono" style="font-size:10px;color:var(--ink-soft);">…keep scrolling — same pattern, then questions ↓</div>
+        </div>
+
+        <div class="btn primary block">Send RSVP ✓</div>
+      </div></div>
+      <div class="note">3 identical event cards stacked. Sticky “Send” could ride along the bottom.</div>
+    </div>
+    <div class="arrow">➝</div>
+
+    <!-- 3 questions block (lower part of same page) -->
+    <div class="step">
+      <div class="step-cap"><b>3</b> Bottom of page</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr">
+        <div class="lbl">↑ events above</div>
+        <h3 style="font-size:21px;">A few questions</h3>
+        <div class="lbl">Dietary restrictions?</div>
+        <div class="field tall">for anyone in your party…</div>
+        <div class="lbl">Song for the playlist?</div>
+        <div class="field">artist — title</div>
+        <div class="lbl">Note for Jillian &amp; Matt?</div>
+        <div class="field tall">say hi…</div>
+        <div class="btn primary block" style="margin-top:auto;">Send RSVP ✓</div>
+      </div></div>
+      <div class="note">Questions live at the very bottom — asked once for the party.</div>
+    </div>
+    <div class="arrow">➝</div>
+
+    <!-- 4 confirm -->
+    <div class="step">
+      <div class="step-cap"><b>4</b> Confirmed</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr">
+        <div class="ph" style="height:60px;border-style:solid;border-color:var(--accent);color:var(--accent-ink);">✓ sent</div>
+        <h3>You're all set!</h3>
+        <p class="sub">A copy is on its way to your inbox.</p>
+        <div class="sumline"><span>Welcome Drinks</span><span><span class="pill yes">L yes</span> <span class="pill no">P no</span></span></div>
+        <div class="sumline"><span>Reception</span><span class="pill yes">Both</span></div>
+        <div class="sumline"><span>Brewery Day</span><span class="pill yes">Both</span></div>
+        <div class="btn block sm" style="margin-top:auto;">Need to change something?</div>
+      </div></div>
+      <div class="callout"><b>Edit later</b>Same page reopens pre-filled from their save — they just resubmit.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== C · GRID / MATRIX ===================== -->
+<section class="panel" data-panel="c">
+  <div class="panel-head">
+    <span class="kicker">Direction C</span>
+    <h2>Grid / Matrix — a single compact table</h2>
+    <p>After the search, the whole party and all three events appear as one tidy grid: guests down the side, events across the top, a Yes/No tap in each cell. The fastest layout for larger parties, and it reads beautifully on a laptop.</p>
+    <div class="tag-row">
+      <span class="tag good">Fastest for big parties</span>
+      <span class="tag">Shines on desktop</span>
+      <span class="tag">All choices at a glance</span>
+    </div>
+  </div>
+
+  <div class="flow">
+    <!-- 1 search -->
+    <div class="step">
+      <div class="step-cap"><b>1</b> Find invite</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr">
+        <span class="eyebrow">RSVP</span>
+        <h3>Find your<br>invitation</h3>
+        <div class="field">Di Filippo<span class="cursor"></span></div>
+        <div class="btn primary block">Find my invite →</div>
+        <p class="sub">Searching a last name pulls up the whole party.</p>
+        <div class="ph" style="margin-top:auto;height:110px;">photo</div>
+      </div></div>
+    </div>
+    <div class="arrow">➝</div>
+
+    <!-- 2 desktop grid -->
+    <div class="step">
+      <div class="step-cap"><b>2</b> The grid (desktop)</div>
+      <div class="frame wide"><div class="notch"></div><div class="scr">
+        <span class="eyebrow">Welcome, the Di Filippo party</span>
+        <h3>Tick who's coming to what</h3>
+        <table class="matrix">
+          <thead><tr><th>Guest</th><th>Welcome<br>Drinks</th><th>Reception</th><th>Brewery<br>Day</th></tr></thead>
+          <tbody>
+            <tr><td>Linda Di Filippo</td>
+              <td><span class="mini-yn"><b class="y">Y</b><b>N</b></span></td>
+              <td><span class="mini-yn"><b class="y">Y</b><b>N</b></span></td>
+              <td><span class="mini-yn"><b class="y">Y</b><b>N</b></span></td></tr>
+            <tr><td>Pat Di Filippo</td>
+              <td><span class="mini-yn"><b>Y</b><b class="n">N</b></span></td>
+              <td><span class="mini-yn"><b class="y">Y</b><b>N</b></span></td>
+              <td><span class="mini-yn"><b class="y">Y</b><b>N</b></span></td></tr>
+          </tbody>
+        </table>
+        <div class="emeta mono" style="font-size:10px;color:var(--ink-soft);">Welcome Drinks · Thu 9/24 6pm  ·  Reception · Fri 9/25 5pm  ·  Brewery · Sat 9/26 1pm</div>
+        <div class="lbl" style="margin-top:6px;">Dietary · Song · Note</div>
+        <div style="display:flex;gap:8px;">
+          <div class="field" style="flex:1;">dietary…</div>
+          <div class="field" style="flex:1;">song…</div>
+          <div class="field" style="flex:1;">note…</div>
+        </div>
+        <div class="btn primary block">Send RSVP ✓</div>
+      </div></div>
+      <div class="note">Tap a cell to flip Yes/No. Whole row = one guest; whole column = one event.</div>
+    </div>
+    <div class="arrow">➝</div>
+
+    <!-- 3 mobile fallback -->
+    <div class="step">
+      <div class="step-cap"><b>3</b> On a phone</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr">
+        <span class="eyebrow">Same grid, stacked</span>
+        <h3 style="font-size:20px;">Narrow = scroll the events</h3>
+        <table class="matrix" style="font-size:11px;">
+          <thead><tr><th></th><th>Wel.</th><th>Rec.</th><th>Brew.</th></tr></thead>
+          <tbody>
+            <tr><td>Linda</td><td><b class="mono">✓</b></td><td><b class="mono">✓</b></td><td><b class="mono">✓</b></td></tr>
+            <tr><td>Pat</td><td><b class="mono">✕</b></td><td><b class="mono">✓</b></td><td><b class="mono">✓</b></td></tr>
+          </tbody>
+        </table>
+        <div class="callout" style="max-width:none;"><b>Decision</b>On phones the matrix gets cramped. We could swap to Direction D's cards under a breakpoint.</div>
+        <div class="btn primary block" style="margin-top:auto;">Send RSVP ✓</div>
+      </div></div>
+      <div class="note">The one watch-out: tiny tap targets on mobile.</div>
+    </div>
+    <div class="arrow">➝</div>
+
+    <!-- 4 confirm -->
+    <div class="step">
+      <div class="step-cap"><b>4</b> Confirmed</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr">
+        <div class="ph" style="height:60px;border-style:solid;border-color:var(--accent);color:var(--accent-ink);">✓ sent</div>
+        <h3>Got it — thank you!</h3>
+        <div class="sumline"><span>Welcome Drinks</span><span><span class="pill yes">L</span> <span class="pill no">P</span></span></div>
+        <div class="sumline"><span>Reception</span><span class="pill yes">L &amp; P</span></div>
+        <div class="sumline"><span>Brewery Day</span><span class="pill yes">L &amp; P</span></div>
+        <div class="btn block sm" style="margin-top:auto;">Edit my answers</div>
+      </div></div>
+      <div class="callout"><b>Edit later</b>Re-opening drops them right back into the same grid, pre-ticked.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== D · GUEST CARDS ===================== -->
+<section class="panel" data-panel="d">
+  <div class="panel-head">
+    <span class="kicker">Direction D</span>
+    <h2>Guest Cards — a card for each person</h2>
+    <p>Each guest gets their own card, and inside it they answer all three events. Feels personal and handles the real-world case where two people in a party were invited to different events (e.g. only adults to Brewery Day).</p>
+    <div class="tag-row">
+      <span class="tag good">Best for mixed invites</span>
+      <span class="tag">Personal &amp; clear</span>
+      <span class="tag">Scales to any party size</span>
+    </div>
+  </div>
+
+  <div class="flow">
+    <!-- 1 search -->
+    <div class="step">
+      <div class="step-cap"><b>1</b> Find invite</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr">
+        <span class="eyebrow">RSVP</span>
+        <h3>Find your<br>invitation</h3>
+        <div class="field">Linda Di Filippo<span class="cursor"></span></div>
+        <div class="btn primary block">Find my invite →</div>
+        <div class="ph" style="margin-top:auto;height:120px;">photo</div>
+      </div></div>
+    </div>
+    <div class="arrow">➝</div>
+
+    <!-- 2 cards -->
+    <div class="step">
+      <div class="step-cap"><b>2</b> One card per guest</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr" style="min-height:600px;">
+        <span class="eyebrow">Your party of 2</span>
+        <h3 style="font-size:21px;">RSVP for each guest</h3>
+
+        <div class="ecard">
+          <div class="ehd"><div class="avatar" style="width:38px;height:38px;">L</div><div><div class="name" style="font-size:15px;">Linda Di Filippo</div><div class="emeta">invited to all events</div></div></div>
+          <div class="person"><div class="who"><div class="name" style="font-weight:400;">Welcome Drinks</div></div><div class="yn"><span class="on-yes">Yes</span><span>No</span></div></div>
+          <div class="person"><div class="who"><div class="name" style="font-weight:400;">Reception</div></div><div class="yn"><span class="on-yes">Yes</span><span>No</span></div></div>
+          <div class="person"><div class="who"><div class="name" style="font-weight:400;">Brewery Day</div></div><div class="yn"><span class="on-yes">Yes</span><span>No</span></div></div>
+        </div>
+
+        <div class="ecard">
+          <div class="ehd"><div class="avatar" style="width:38px;height:38px;">P</div><div><div class="name" style="font-size:15px;">Pat Di Filippo</div><div class="emeta">invited to all events</div></div></div>
+          <div class="person"><div class="who"><div class="name" style="font-weight:400;">Welcome Drinks</div></div><div class="yn"><span>Yes</span><span class="on-no">No</span></div></div>
+          <div class="person"><div class="who"><div class="name" style="font-weight:400;">Reception</div></div><div class="yn"><span class="on-yes">Yes</span><span>No</span></div></div>
+          <div class="person"><div class="who"><div class="name" style="font-weight:400;">Brewery Day</div></div><div class="yn"><span class="on-yes">Yes</span><span>No</span></div></div>
+        </div>
+
+        <div class="btn primary block">Continue →</div>
+      </div></div>
+      <div class="note">Could hide an event row for a guest not invited to it — flexible per person.</div>
+    </div>
+    <div class="arrow">➝</div>
+
+    <!-- 3 questions -->
+    <div class="step">
+      <div class="step-cap"><b>3</b> Party questions</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr">
+        <span class="eyebrow">Last bit</span>
+        <h3>A few questions</h3>
+        <div class="lbl">Dietary restrictions?</div>
+        <div class="field tall">e.g. Pat — gluten free</div>
+        <div class="lbl">Song for the playlist?</div>
+        <div class="field">artist — title</div>
+        <div class="lbl">Anything for the couple?</div>
+        <div class="field tall">a note…</div>
+        <div class="btn primary block" style="margin-top:auto;">Send RSVP ✓</div>
+      </div></div>
+      <div class="note">Still asked once for the whole party, after the cards.</div>
+    </div>
+    <div class="arrow">➝</div>
+
+    <!-- 4 confirm -->
+    <div class="step">
+      <div class="step-cap"><b>4</b> Confirmed</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr">
+        <div class="ph" style="height:60px;border-style:solid;border-color:var(--accent);color:var(--accent-ink);">✓ sent</div>
+        <h3>Thanks, Linda!</h3>
+        <p class="sub">Per-guest summary below — editable anytime.</p>
+        <div class="sumline"><span><b>Linda</b></span><span class="pill yes">All 3</span></div>
+        <div class="sumline"><span><b>Pat</b></span><span><span class="pill no">Welcome</span> <span class="pill yes">+2</span></span></div>
+        <div class="btn block sm" style="margin-top:auto;">Edit my RSVP</div>
+      </div></div>
+      <div class="callout"><b>Edit later</b>Reopens the cards with their picks intact.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== E · CONVERSATIONAL ===================== -->
+<section class="panel" data-panel="e">
+  <div class="panel-head">
+    <span class="kicker">Direction E</span>
+    <h2>Conversational — a friendly chat</h2>
+    <p>The RSVP feels like texting Jillian &amp; Matt. One question at a time, warm and personable, answers as big tappable buttons. The most charming and the most mobile-native — at the cost of a few more taps. A “review &amp; send” card at the end keeps it robust.</p>
+    <div class="tag-row">
+      <span class="tag good">Most delightful</span>
+      <span class="tag">Mobile-native</span>
+      <span class="tag">A touch more tapping</span>
+    </div>
+  </div>
+
+  <div class="flow">
+    <!-- 1 greet + name -->
+    <div class="step">
+      <div class="step-cap"><b>1</b> Hello + name</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr" style="justify-content:flex-end;">
+        <div class="bubble them">Hi there! We're so excited 🎉 What name is your invite under?</div>
+        <div class="bubble me">Linda Di Filippo</div>
+        <div class="bubble them">Found you — looks like you're here with <b>Pat</b>. Answering for both of you?</div>
+        <div class="bigyn"><div class="btn primary sm">Yep!</div><div class="btn sm">Just me</div></div>
+        <div class="field" style="margin-top:6px;">type a reply…<span class="cursor"></span></div>
+      </div></div>
+      <div class="note">Bot pulls the party from our list, then confirms before going on.</div>
+    </div>
+    <div class="arrow">➝</div>
+
+    <!-- 2 events as chat -->
+    <div class="step">
+      <div class="step-cap"><b>2</b> Event by event</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr" style="justify-content:flex-end;">
+        <div class="bubble them">First up — <b>Welcome Drinks</b>, Thu 9/24. Will <b>Linda</b> be there?</div>
+        <div class="bigyn"><div class="btn primary sm">Yes 🎉</div><div class="btn sm">No</div></div>
+        <div class="bubble me">Yes 🎉</div>
+        <div class="bubble them">And <b>Pat</b>?</div>
+        <div class="bigyn"><div class="btn sm" style="background:var(--ink);color:var(--paper);border-color:var(--ink);">No</div><div class="btn sm">Yes</div></div>
+      </div></div>
+      <div class="note">Walks each event × each guest. Progress shown as a slim top bar.</div>
+    </div>
+    <div class="arrow">➝</div>
+
+    <!-- 3 questions as chat -->
+    <div class="step">
+      <div class="step-cap"><b>3</b> The 3 questions</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr" style="justify-content:flex-end;">
+        <div class="bubble them">Any dietary needs we should know about?</div>
+        <div class="bubble me">Pat's vegetarian 🌱</div>
+        <div class="bubble them">A song that has to make the playlist?</div>
+        <div class="bubble me">artist — title</div>
+        <div class="bubble them">Last one — anything you want to tell us? 💌</div>
+        <div class="field">type a note…<span class="cursor"></span></div>
+      </div></div>
+      <div class="note">Same 3 questions, just conversational. Can skip any.</div>
+    </div>
+    <div class="arrow">➝</div>
+
+    <!-- 4 review + send -->
+    <div class="step">
+      <div class="step-cap"><b>4</b> Review &amp; send</div>
+      <div class="frame phone"><div class="notch"></div><div class="scr">
+        <div class="bubble them" style="max-width:100%;">Here's everything — look right?</div>
+        <div class="ecard">
+          <div class="sumline"><span>Welcome Drinks</span><span><span class="pill yes">L</span> <span class="pill no">P</span></span></div>
+          <div class="sumline"><span>Reception</span><span class="pill yes">Both</span></div>
+          <div class="sumline"><span>Brewery Day</span><span class="pill yes">Both</span></div>
+          <div class="sumline"><span>Dietary</span><span>Pat · veg</span></div>
+        </div>
+        <div class="bigyn"><div class="btn primary sm">Send it! ✓</div><div class="btn sm">Fix something</div></div>
+      </div></div>
+      <div class="callout"><b>Robust + editable</b>The summary card guarantees nothing's missed, and the link reopens the chat to edit.</div>
+    </div>
+  </div>
+</section>
+
+<p class="foot-note" style="padding:0 clamp(20px,5vw,64px) 40px;">
+  Same data, five personalities. Tell me which lane feels most “you two” — or mix &amp; match (e.g. Wizard flow + Guest Cards) — and I'll take that one to a polished, on-brand design. ✦
+</p>
+
+<!-- ===================== SCRIPT ===================== -->
+<script>
+  // tabs
+  const tabs = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.panel');
+  function go(id) {
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === id));
+    panels.forEach(p => p.classList.toggle('active', p.dataset.panel === id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  tabs.forEach(t => t.addEventListener('click', () => go(t.dataset.tab)));
+  document.querySelectorAll('[data-go]').forEach(c => c.addEventListener('click', () => go(c.dataset.go)));
+
+  // simple tweaks
+  const tNotes = document.getElementById('t-notes');
+  const tColor = document.getElementById('t-color');
+  tNotes.addEventListener('click', () => {
+    const on = document.body.classList.toggle('show-notes');
+    tNotes.setAttribute('aria-pressed', on);
+  });
+  tColor.addEventListener('click', () => {
+    const off = document.body.classList.toggle('no-color');
+    tColor.setAttribute('aria-pressed', !off);
+  });
+</script>
+</body>
+</html>

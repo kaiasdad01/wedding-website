@@ -15,14 +15,14 @@ const events: RsvpEvent[] = [
 ];
 
 const parties: RsvpParty[] = [
-  { airtableId: 'recP1', partyId: 'p1', displayName: 'Dwyer', invitedEventRecordIds: ['recLunch', 'recReception'], email: '', editToken: 't1', submitted: true, songRequests: 'Song A\nSong B', note: '' },
-  { airtableId: 'recP2', partyId: 'p2', displayName: 'Ramirez', invitedEventRecordIds: ['recReception'], email: '', editToken: 't2', submitted: false, songRequests: '', note: '' },
+  { airtableId: 'recP1', partyId: 'p1', displayName: 'Dwyer', invitedEventRecordIds: ['recLunch', 'recReception'], email: '', editToken: 't1', submitted: true, dietaryNotes: 'Chris: severe GF allergy', songRequests: 'Song A\nSong B', note: '' },
+  { airtableId: 'recP2', partyId: 'p2', displayName: 'Ramirez', invitedEventRecordIds: ['recReception'], email: '', editToken: 't2', submitted: false, dietaryNotes: 'Elena is vegan', songRequests: '', note: '' },
 ];
 
 const guests: RsvpGuest[] = [
-  { airtableId: 'recChris', guestId: 'chris', partyRecordId: 'recP1', firstName: 'Chris', lastName: 'Dwyer', aliases: '', dietaryTags: ['GF'], dietarySeverity: 'allergy', dietaryNote: 'Severe', isPlusOne: false },
-  { airtableId: 'recKate', guestId: 'kate', partyRecordId: 'recP1', firstName: 'Kate', lastName: 'Dwyer', aliases: '', dietaryTags: [], dietarySeverity: 'none', dietaryNote: '', isPlusOne: false },
-  { airtableId: 'recElena', guestId: 'elena', partyRecordId: 'recP2', firstName: 'Elena', lastName: 'Ramirez', aliases: '', dietaryTags: ['vegan'], dietarySeverity: 'preference', dietaryNote: '', isPlusOne: false },
+  { airtableId: 'recChris', guestId: 'chris', partyRecordId: 'recP1', firstName: 'Chris', lastName: 'Dwyer', aliases: '', isPlusOne: false },
+  { airtableId: 'recKate', guestId: 'kate', partyRecordId: 'recP1', firstName: 'Kate', lastName: 'Dwyer', aliases: '', isPlusOne: false },
+  { airtableId: 'recElena', guestId: 'elena', partyRecordId: 'recP2', firstName: 'Elena', lastName: 'Ramirez', aliases: '', isPlusOne: false },
 ];
 
 const attendance: RsvpAttendance[] = [
@@ -65,11 +65,8 @@ describe('buildAnalytics', () => {
   it('lists dietary only for submitted parties', () => {
     assert.equal(result.dietary.length, 1);
     assert.deepEqual(result.dietary[0], {
-      guest: 'Chris Dwyer',
       party: 'Dwyer',
-      tags: ['GF'],
-      severity: 'allergy',
-      note: 'Severe',
+      note: 'Chris: severe GF allergy',
     });
   });
 

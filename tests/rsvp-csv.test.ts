@@ -69,10 +69,10 @@ describe('buildImportPlan', () => {
 
   it('matches existing parties/guests for update instead of create', () => {
     const existingParties: RsvpParty[] = [
-      { airtableId: 'recP1', partyId: 'p1', displayName: 'The Dwyers', invitedEventRecordIds: ['recReception'], email: 'old@x.com', editToken: 'tok', submitted: false, songRequests: '', note: '' },
+      { airtableId: 'recP1', partyId: 'p1', displayName: 'The Dwyers', invitedEventRecordIds: ['recReception'], email: 'old@x.com', editToken: 'tok', submitted: false, dietaryNotes: '', songRequests: '', note: '' },
     ];
     const existingGuests: RsvpGuest[] = [
-      { airtableId: 'recChris', guestId: 'g', partyRecordId: 'recP1', firstName: 'Chris', lastName: 'Dwyer', aliases: '', dietaryTags: [], dietarySeverity: 'none', dietaryNote: '', isPlusOne: false },
+      { airtableId: 'recChris', guestId: 'g', partyRecordId: 'recP1', firstName: 'Chris', lastName: 'Dwyer', aliases: '', isPlusOne: false },
     ];
     const { rows } = parseImportCsv(
       ['party_id,first_name,last_name,invited_events', 'p1,Chris,Dwyer,reception'].join('\n'),
@@ -89,11 +89,11 @@ describe('buildImportPlan', () => {
 
 describe('buildVenueCsv', () => {
   const parties: RsvpParty[] = [
-    { airtableId: 'recP1', partyId: 'p1', displayName: 'Dwyer', invitedEventRecordIds: ['recReception'], email: '', editToken: '', submitted: true, songRequests: '', note: '' },
+    { airtableId: 'recP1', partyId: 'p1', displayName: 'Dwyer', invitedEventRecordIds: ['recReception'], email: '', editToken: '', submitted: true, dietaryNotes: 'Chris: severe GF allergy', songRequests: '', note: '' },
   ];
   const guests: RsvpGuest[] = [
-    { airtableId: 'recChris', guestId: 'c', partyRecordId: 'recP1', firstName: 'Chris', lastName: 'Dwyer', aliases: '', dietaryTags: ['GF'], dietarySeverity: 'allergy', dietaryNote: 'Severe', isPlusOne: false },
-    { airtableId: 'recKate', guestId: 'k', partyRecordId: 'recP1', firstName: 'Kate', lastName: 'Dwyer', aliases: '', dietaryTags: [], dietarySeverity: 'none', dietaryNote: '', isPlusOne: false },
+    { airtableId: 'recChris', guestId: 'c', partyRecordId: 'recP1', firstName: 'Chris', lastName: 'Dwyer', aliases: '', isPlusOne: false },
+    { airtableId: 'recKate', guestId: 'k', partyRecordId: 'recP1', firstName: 'Kate', lastName: 'Dwyer', aliases: '', isPlusOne: false },
   ];
   const attendance: RsvpAttendance[] = [
     { airtableId: 'a1', partyRecordId: 'recP1', guestRecordId: 'recChris', eventRecordId: 'recReception', attending: true },
@@ -101,13 +101,13 @@ describe('buildVenueCsv', () => {
   ];
   const childAttendance: RsvpChildAttendance[] = [];
 
-  it('lists only attending guests with dietary detail', () => {
+  it('lists only attending guests with the party dietary notes', () => {
     const csv = buildVenueCsv('reception', { parties, guests, events, attendance, childAttendance });
     const lines = csv.split('\n');
-    assert.equal(lines[0], 'Party,Guest,Dietary,Severity,Notes');
+    assert.equal(lines[0], 'Party,Guest,Dietary notes');
     assert.equal(lines.length, 2); // header + Chris only (Kate declined)
     assert.ok(lines[1].includes('Chris Dwyer'));
-    assert.ok(lines[1].includes('GF'));
-    assert.ok(!csv.includes('Kate'));
+    assert.ok(lines[1].includes('severe GF allergy'));
+    assert.ok(!csv.includes('Kate Dwyer'));
   });
 });

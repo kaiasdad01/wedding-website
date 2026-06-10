@@ -22,10 +22,7 @@ export interface EventStats {
 }
 
 export interface DietaryEntry {
-  guest: string;
   party: string;
-  tags: string[];
-  severity: string;
   note: string;
 }
 
@@ -54,10 +51,6 @@ export interface AnalyticsInput {
   events: RsvpEvent[];
   attendance: RsvpAttendance[];
   childAttendance: RsvpChildAttendance[];
-}
-
-function fullName(guest: RsvpGuest): string {
-  return `${guest.firstName} ${guest.lastName}`.trim();
 }
 
 export function buildAnalytics(input: AnalyticsInput): RsvpAnalytics {
@@ -102,19 +95,11 @@ export function buildAnalytics(input: AnalyticsInput): RsvpAnalytics {
 
   const perEvent = Array.from(stats.values()).sort((a, b) => a.sortOrder - b.sortOrder);
 
-  // --- Dietary (only from submitted parties, only guests with restrictions) ---
+  // --- Dietary (party-level notes from submitted parties) ---
   const dietary: DietaryEntry[] = [];
-  for (const guest of guests) {
-    const party = guest.partyRecordId ? partyByRecordId.get(guest.partyRecordId) : undefined;
-    if (!party?.submitted) continue;
-    if (guest.dietaryTags.length === 0 && !guest.dietaryNote.trim()) continue;
-    dietary.push({
-      guest: fullName(guest),
-      party: party.displayName,
-      tags: guest.dietaryTags,
-      severity: guest.dietarySeverity || 'none',
-      note: guest.dietaryNote.trim(),
-    });
+  for (const party of submittedParties) {
+    if (!party.dietaryNotes.trim()) continue;
+    dietary.push({ party: party.displayName, note: party.dietaryNotes.trim() });
   }
 
   // --- Songs (running playlist from submitted parties) ---

@@ -29,14 +29,6 @@ export interface WizardParty {
   invitedEvents: WizardEvent[];
 }
 
-export type DietarySeverity = 'allergy' | 'preference' | 'none';
-
-export interface GuestDietary {
-  tags: string[];
-  severity: DietarySeverity;
-  note: string;
-}
-
 export interface WizardState {
   partyId: string;
   step: number;
@@ -44,8 +36,8 @@ export interface WizardState {
   attendance: Record<string, Record<string, boolean>>;
   /** eventId -> child headcount (only present for kid-friendly events). */
   childCounts: Record<string, number>;
-  /** guestId -> dietary detail. */
-  dietary: Record<string, GuestDietary>;
+  /** Party-wide free-text dietary restrictions / allergies. */
+  dietaryNotes: string;
   songRequests: string[];
   note: string;
   email: string;
@@ -69,15 +61,6 @@ export function stepPosition(step: number): number {
   return step - FIRST_STEP + 1;
 }
 
-export const DIETARY_TAGS = [
-  { id: 'vegetarian', label: 'Vegetarian' },
-  { id: 'vegan', label: 'Vegan' },
-  { id: 'gluten-free', label: 'Gluten-free' },
-  { id: 'dairy-free', label: 'Dairy-free' },
-  { id: 'nut-allergy', label: 'Nut allergy' },
-  { id: 'other', label: 'Other' },
-] as const;
-
 export function createInitialState(party: WizardParty): WizardState {
   const attendance: Record<string, Record<string, boolean>> = {};
   const childCounts: Record<string, number> = {};
@@ -89,17 +72,12 @@ export function createInitialState(party: WizardParty): WizardState {
     }
   }
 
-  const dietary: Record<string, GuestDietary> = {};
-  for (const guest of party.guests) {
-    dietary[guest.id] = { tags: [], severity: 'none', note: '' };
-  }
-
   return {
     partyId: party.id,
     step: FIRST_STEP,
     attendance,
     childCounts,
-    dietary,
+    dietaryNotes: '',
     songRequests: [],
     note: '',
     email: '',
@@ -127,17 +105,7 @@ export function reconcileState(state: WizardState, party: WizardParty): WizardSt
     }
   }
 
-  for (const guest of party.guests) {
-    const saved = state.dietary[guest.id];
-    if (saved) {
-      base.dietary[guest.id] = {
-        tags: saved.tags.filter((tag) => DIETARY_TAGS.some((known) => known.id === tag)),
-        severity: saved.severity ?? 'none',
-        note: saved.note ?? '',
-      };
-    }
-  }
-
+  base.dietaryNotes = state.dietaryNotes ?? '';
   base.songRequests = (state.songRequests ?? []).slice(0, MAX_SONG_REQUESTS);
   base.note = state.note ?? '';
   base.email = state.email ?? '';
@@ -228,12 +196,12 @@ export interface EventReview {
 export interface GuestReview {
   guest: WizardGuest;
   events: Array<{ event: WizardEvent; attending: boolean }>;
-  dietary: GuestDietary;
 }
 
 export interface WizardReview {
   byEvent: EventReview[];
   byGuest: GuestReview[];
+  dietaryNotes: string;
   songRequests: string[];
   note: string;
   email: string;
@@ -257,12 +225,12 @@ export function buildReview(state: WizardState, party: WizardParty): WizardRevie
       event,
       attending: getAttendance(state, event.id, guest.id) === true,
     })),
-    dietary: state.dietary[guest.id] ?? { tags: [], severity: 'none', note: '' },
   }));
 
   return {
     byEvent,
     byGuest,
+    dietaryNotes: state.dietaryNotes.trim(),
     songRequests: state.songRequests.filter((song) => song.trim().length > 0),
     note: state.note.trim(),
     email: state.email.trim(),

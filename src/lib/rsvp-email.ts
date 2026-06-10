@@ -17,7 +17,6 @@ export interface RecapEvent {
 export interface RecapGuest {
   name: string;
   attendingEvents: string[];
-  dietary: string | null;
 }
 
 export interface RecapLinks {
@@ -33,6 +32,7 @@ export interface RecapModel {
   declineAll: boolean;
   events: RecapEvent[];
   guests: RecapGuest[];
+  dietaryNotes: string;
   songRequests: string[];
   note: string;
   links: RecapLinks;
@@ -40,15 +40,6 @@ export interface RecapModel {
 
 function fullName(guest: RsvpGuest): string {
   return `${guest.firstName} ${guest.lastName}`.trim();
-}
-
-function dietarySummary(update: SubmissionPlan['guestUpdates'][number] | undefined): string | null {
-  if (!update) return null;
-  const parts: string[] = [];
-  if (update.dietaryTags.length) parts.push(update.dietaryTags.join(', '));
-  if (update.dietarySeverity === 'allergy') parts.push('allergy');
-  if (update.dietaryNote.trim()) parts.push(update.dietaryNote.trim());
-  return parts.length ? parts.join(' · ') : null;
 }
 
 /** Resolve the write plan + guest list into a friendly, render-ready recap. */
@@ -70,7 +61,6 @@ export function buildRecapModel(args: {
     attending.set(`${w.guestRecordId}:${w.eventRecordId}`, w.attending);
   }
   const childByEvent = new Map(plan.childWrites.map((w) => [w.eventRecordId, w.count]));
-  const updateByGuest = new Map(plan.guestUpdates.map((u) => [u.guestRecordId, u]));
 
   const events: RecapEvent[] = invitedEvents.map((event) => ({
     name: event.name,
@@ -88,7 +78,6 @@ export function buildRecapModel(args: {
     attendingEvents: invitedEvents
       .filter((event) => attending.get(`${guest.airtableId}:${event.airtableId}`) === true)
       .map((event) => event.name),
-    dietary: dietarySummary(updateByGuest.get(guest.airtableId)),
   }));
 
   const declineAll =
@@ -100,6 +89,7 @@ export function buildRecapModel(args: {
     declineAll,
     events,
     guests,
+    dietaryNotes: plan.dietaryNotes,
     songRequests: plan.songRequests ? plan.songRequests.split('\n').filter(Boolean) : [],
     note: plan.note,
     links,
@@ -140,19 +130,14 @@ export function renderConfirmationEmail(model: RecapModel): {
     })
     .join('');
 
-  const dietaryRows = model.guests
-    .filter((g) => g.dietary)
-    .map((g) => `<li>${escapeHtml(g.name)}: ${escapeHtml(g.dietary ?? '')}</li>`)
-    .join('');
-
   const songs = model.songRequests.length
     ? `<p style="margin:0 0 6px;"><strong>Song requests:</strong> ${escapeHtml(model.songRequests.join(' · '))}</p>`
     : '';
   const note = model.note
     ? `<p style="margin:0 0 6px;"><strong>Your note:</strong> ${escapeHtml(model.note)}</p>`
     : '';
-  const dietary = dietaryRows
-    ? `<p style="margin:12px 0 4px;"><strong>Dietary notes</strong></p><ul style="margin:0;padding-left:18px;color:#3a3a3a;">${dietaryRows}</ul>`
+  const dietary = model.dietaryNotes.trim()
+    ? `<p style="margin:0 0 6px;"><strong>Dietary notes:</strong> ${escapeHtml(model.dietaryNotes.trim())}</p>`
     : '';
 
   const intro = model.declineAll
@@ -209,6 +194,7 @@ export function renderConfirmationEmail(model: RecapModel): {
         }${e.childCount > 0 ? ` + ${e.childCount} child(ren)` : ''}`,
     ),
     songs ? `Songs: ${model.songRequests.join(' · ')}` : '',
+    dietary ? `Dietary notes: ${model.dietaryNotes.trim()}` : '',
     note ? `Note: ${model.note}` : '',
     '',
     `Edit your RSVP: ${model.links.edit}`,

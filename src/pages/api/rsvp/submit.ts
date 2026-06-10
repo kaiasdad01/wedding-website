@@ -6,7 +6,6 @@ import {
   createAirtableClient,
   type RsvpAttendanceFields,
   type RsvpChildAttendanceFields,
-  type RsvpGuestFields,
   type RsvpPartyFields,
 } from '../../../lib/airtable';
 import { buildRecapModel, sendConfirmationEmail, type RecapLinks } from '../../../lib/rsvp-email';
@@ -123,18 +122,6 @@ export const POST: APIRoute = async ({ request }) => {
       })),
     );
 
-    await airtable.updateRecords<RsvpGuestFields>(
-      AIRTABLE_TABLES.guest,
-      plan.guestUpdates.map((u) => ({
-        id: u.guestRecordId,
-        fields: {
-          dietaryTags: u.dietaryTags,
-          dietarySeverity: u.dietarySeverity,
-          dietaryNote: u.dietaryNote,
-        },
-      })),
-    );
-
     const token = party.editToken || crypto.randomUUID();
     await airtable.updateRecords<RsvpPartyFields>(AIRTABLE_TABLES.party, [
       {
@@ -144,6 +131,7 @@ export const POST: APIRoute = async ({ request }) => {
           editToken: token,
           submitted: true,
           submittedAt: new Date().toISOString(),
+          dietaryNotes: plan.dietaryNotes,
           songRequests: plan.songRequests,
           note: plan.note,
         },

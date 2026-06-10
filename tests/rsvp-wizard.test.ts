@@ -36,7 +36,7 @@ describe('createInitialState', () => {
     assert.deepEqual(state.attendance['wedding-reception'], {});
     assert.equal(state.childCounts['welcome-lunch'], 0);
     assert.equal('wedding-reception' in state.childCounts, false);
-    assert.deepEqual(state.dietary['guest-chris'], { tags: [], severity: 'none', note: '' });
+    assert.equal(state.dietaryNotes, '');
   });
 });
 
@@ -81,7 +81,7 @@ describe('buildReview', () => {
     setAttendance(state, 'wedding-reception', 'guest-chris', true);
     setAttendance(state, 'wedding-reception', 'guest-kate', true);
     setChildCount(state, 'welcome-lunch', 2);
-    state.dietary['guest-kate'] = { tags: ['gluten-free'], severity: 'allergy', note: 'Severe' };
+    state.dietaryNotes = '  Kate is gluten-free (severe)  ';
     state.songRequests = ['First Day of My Life', ''];
     state.note = '  See you there  ';
     state.email = 'chris@example.com';
@@ -105,7 +105,7 @@ describe('buildReview', () => {
         { id: 'wedding-reception', attending: true },
       ],
     );
-    assert.equal(kate.dietary.severity, 'allergy');
+    assert.equal(review.dietaryNotes, 'Kate is gluten-free (severe)'); // trimmed
 
     assert.deepEqual(review.songRequests, ['First Day of My Life']); // blanks dropped
     assert.equal(review.note, 'See you there'); // trimmed

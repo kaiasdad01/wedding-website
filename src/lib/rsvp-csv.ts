@@ -250,7 +250,7 @@ export function toCsvValue(value: string | number): string {
   return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
 }
 
-/** Venue-ready CSV for one event: attending guests with dietary, plus a kids row. */
+/** Venue-ready CSV for one event: attending guests with party dietary notes, plus a kids row. */
 export function buildVenueCsv(
   eventId: string,
   data: {
@@ -267,7 +267,7 @@ export function buildVenueCsv(
   const guestByRecordId = new Map(data.guests.map((g) => [g.airtableId, g]));
   const partyByRecordId = new Map(data.parties.map((p) => [p.airtableId, p]));
 
-  const lines: string[] = ['Party,Guest,Dietary,Severity,Notes'];
+  const lines: string[] = ['Party,Guest,Dietary notes'];
 
   const attending = data.attendance
     .filter((a) => a.eventRecordId === event.airtableId && a.attending)
@@ -284,9 +284,7 @@ export function buildVenueCsv(
       [
         toCsvValue(party?.displayName ?? ''),
         toCsvValue(`${guest.firstName} ${guest.lastName}`.trim()),
-        toCsvValue(guest.dietaryTags.join('; ')),
-        toCsvValue(guest.dietarySeverity || ''),
-        toCsvValue(guest.dietaryNote || ''),
+        toCsvValue(party?.dietaryNotes ?? ''),
       ].join(','),
     );
   }

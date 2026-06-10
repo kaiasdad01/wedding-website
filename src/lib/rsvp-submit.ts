@@ -15,41 +15,14 @@ export interface SubmissionChild {
   count: number;
 }
 
-export interface SubmissionDietary {
-  tags: string[];
-  severity: string;
-  note: string;
-}
-
 export interface SubmissionRequest {
   partyId: string;
   email: string;
   attendances: SubmissionAttendance[];
   children: SubmissionChild[];
-  dietaryByGuest: Record<string, SubmissionDietary>;
+  dietaryNotes: string;
   songRequests: string[];
   note: string;
-}
-
-/** Wizard tag id -> Airtable `dietaryTags` multi-select choice name. */
-export const DIETARY_TAG_TO_AIRTABLE: Record<string, string> = {
-  vegetarian: 'veg',
-  vegan: 'vegan',
-  'gluten-free': 'GF',
-  'dairy-free': 'DF',
-  'nut-allergy': 'nut allergy',
-  other: 'other',
-};
-
-const VALID_SEVERITIES = new Set(['allergy', 'preference', 'none']);
-
-export function mapDietaryTags(tags: string[]): string[] {
-  const mapped: string[] = [];
-  for (const tag of tags) {
-    const choice = DIETARY_TAG_TO_AIRTABLE[tag];
-    if (choice && !mapped.includes(choice)) mapped.push(choice);
-  }
-  return mapped;
 }
 
 export interface AttendanceWrite {
@@ -65,19 +38,12 @@ export interface ChildWrite {
   count: number;
 }
 
-export interface GuestDietaryUpdate {
-  guestRecordId: string;
-  dietaryTags: string[];
-  dietarySeverity: string;
-  dietaryNote: string;
-}
-
 export interface SubmissionPlan {
   partyRecordId: string;
   attendanceWrites: AttendanceWrite[];
   childWrites: ChildWrite[];
-  guestUpdates: GuestDietaryUpdate[];
   partyEmail: string;
+  dietaryNotes: string;
   songRequests: string;
   note: string;
 }
@@ -156,22 +122,6 @@ export function validateSubmission(
     });
   }
 
-  // --- Dietary: stored per guest; map tags, validate severity ---
-  const guestUpdates: GuestDietaryUpdate[] = [];
-  for (const guest of partyGuests) {
-    const dietary = request.dietaryByGuest?.[guest.guestId];
-    const tags = dietary ? mapDietaryTags(dietary.tags ?? []) : [];
-    const severity =
-      dietary && VALID_SEVERITIES.has(dietary.severity) ? dietary.severity : 'none';
-    const dietaryNote = dietary ? String(dietary.note ?? '').trim() : '';
-    guestUpdates.push({
-      guestRecordId: guest.airtableId,
-      dietaryTags: tags,
-      dietarySeverity: severity,
-      dietaryNote,
-    });
-  }
-
   const songRequests = (request.songRequests ?? [])
     .map((s) => String(s ?? '').trim())
     .filter(Boolean)
@@ -184,8 +134,8 @@ export function validateSubmission(
       partyRecordId: party.airtableId,
       attendanceWrites: Array.from(attendanceByPair.values()),
       childWrites: Array.from(childByEvent.values()),
-      guestUpdates,
       partyEmail: request.email.trim(),
+      dietaryNotes: String(request.dietaryNotes ?? '').trim(),
       songRequests,
       note: String(request.note ?? '').trim(),
     },

@@ -7,14 +7,7 @@ import {
   type RsvpGuest,
   type RsvpParty,
 } from '../../../lib/airtable';
-import { DIETARY_TAG_TO_AIRTABLE } from '../../../lib/rsvp-submit';
-
 export const prerender = false;
-
-// Airtable dietary choice -> wizard tag id (inverse of the submit mapping).
-const AIRTABLE_TO_TAG: Record<string, string> = Object.fromEntries(
-  Object.entries(DIETARY_TAG_TO_AIRTABLE).map(([tag, choice]) => [choice, tag]),
-);
 
 function jsonResponse(body: unknown, init?: ResponseInit): Response {
   return Response.json(body, {
@@ -104,24 +97,13 @@ export const GET: APIRoute = async ({ url }) => {
       if (eventId) childCounts[eventId] = row.count;
     }
 
-    const dietary: Record<string, { tags: string[]; severity: string; note: string }> = {};
-    for (const guest of partyGuests) {
-      dietary[guest.guestId] = {
-        tags: guest.dietaryTags
-          .map((choice) => AIRTABLE_TO_TAG[choice])
-          .filter((tag): tag is string => Boolean(tag)),
-        severity: guest.dietarySeverity || 'none',
-        note: guest.dietaryNote,
-      };
-    }
-
     return jsonResponse({
       ok: true,
       party: sanitizeParty(party, guests, events),
       selections: {
         attendance: attendanceByEvent,
         childCounts,
-        dietary,
+        dietaryNotes: party.dietaryNotes,
         songRequests: party.songRequests ? party.songRequests.split('\n').filter(Boolean) : [],
         note: party.note,
         email: party.email,

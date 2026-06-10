@@ -83,7 +83,7 @@ import '../styles/reset.css';
 
     <script>
       type EventStat = { eventId: string; name: string; adults: number; kids: number; headcount: number; declines: number; invitedParties: number };
-      type Dietary = { guest: string; party: string; tags: string[]; severity: string; note: string };
+      type Dietary = { party: string; note: string };
       type Outstanding = { partyId: string; displayName: string; guestCount: number };
       type Analytics = {
         overall: { invitedParties: number; submittedParties: number; outstandingParties: number; responseRatePct: number };
@@ -95,7 +95,7 @@ import '../styles/reset.css';
       type PartyDetail = {
         partyId: string; displayName: string; email: string; submitted: boolean;
         invitedEvents: string[];
-        guests: Array<{ name: string; aliases: string; isPlusOne: boolean; dietaryTags: string[]; dietarySeverity: string; dietaryNote: string }>;
+        guests: Array<{ name: string; aliases: string; isPlusOne: boolean }>;
       };
 
       const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
@@ -155,7 +155,7 @@ import '../styles/reset.css';
         if (diet) {
           diet.innerHTML = a.dietary.length
             ? a.dietary
-                .map((d) => `<li><strong>${esc(d.guest)}</strong> (${esc(d.party)}): ${esc([d.tags.join(', '), d.severity === 'allergy' ? 'allergy' : '', d.note].filter(Boolean).join(' · '))}</li>`)
+                .map((d) => `<li><strong>${esc(d.party)}</strong>: ${esc(d.note)}</li>`)
                 .join('')
             : '<li class="admin__muted">No dietary needs yet.</li>';
         }

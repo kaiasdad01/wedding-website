@@ -18,8 +18,8 @@ const party: RsvpParty = {
 };
 
 const guests: RsvpGuest[] = [
-  { airtableId: 'recChris', guestId: 'chris', partyRecordId: 'recParty', firstName: 'Chris', lastName: 'Dwyer', aliases: '', dietaryTags: [], dietarySeverity: 'none', dietaryNote: '', isPlusOne: false },
-  { airtableId: 'recKate', guestId: 'kate', partyRecordId: 'recParty', firstName: 'Kate', lastName: 'Dwyer', aliases: '', dietaryTags: [], dietarySeverity: 'none', dietaryNote: '', isPlusOne: false },
+  { airtableId: 'recChris', guestId: 'chris', partyRecordId: 'recParty', firstName: 'Chris', lastName: 'Dwyer', aliases: '', isPlusOne: false },
+  { airtableId: 'recKate', guestId: 'kate', partyRecordId: 'recParty', firstName: 'Kate', lastName: 'Dwyer', aliases: '', isPlusOne: false },
 ];
 
 const links: RecapLinks = {
@@ -38,11 +38,8 @@ const plan: SubmissionPlan = {
     { partyRecordId: 'recParty', guestRecordId: 'recKate', eventRecordId: 'recReception', attending: true },
   ],
   childWrites: [{ partyRecordId: 'recParty', eventRecordId: 'recLunch', count: 2 }],
-  guestUpdates: [
-    { guestRecordId: 'recChris', dietaryTags: [], dietarySeverity: 'none', dietaryNote: '' },
-    { guestRecordId: 'recKate', dietaryTags: ['GF'], dietarySeverity: 'allergy', dietaryNote: 'Severe' },
-  ],
   partyEmail: 'chris@example.com',
+  dietaryNotes: 'Kate is gluten-free (severe)',
   songRequests: 'First Day of My Life',
   note: 'Cannot wait',
 };
@@ -61,7 +58,7 @@ describe('buildRecapModel', () => {
 
     const kate = model.guests.find((g) => g.name === 'Kate Dwyer')!;
     assert.deepEqual(kate.attendingEvents, ['Reception']);
-    assert.equal(kate.dietary, 'GF · allergy · Severe');
+    assert.equal(model.dietaryNotes, 'Kate is gluten-free (severe)');
 
     assert.equal(model.declineAll, false);
     assert.deepEqual(model.songRequests, ['First Day of My Life']);
@@ -86,6 +83,7 @@ describe('renderConfirmationEmail', () => {
     assert.match(email.subject, /Your RSVP is in/);
     assert.ok(email.html.includes('tok123'));
     assert.ok(email.html.includes('Chris Dwyer'));
+    assert.ok(email.html.includes('Kate is gluten-free (severe)'));
     assert.ok(email.text.includes('Edit your RSVP: https://mattandjill.wedding/rsvp/edit?token=tok123'));
   });
 

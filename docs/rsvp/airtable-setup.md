@@ -30,6 +30,7 @@ the Airtable REST API.
 | `editToken` | Single line text |
 | `submitted` | Checkbox |
 | `submittedAt` | Date with time |
+| `dietaryNotes` | Long text |
 | `songRequests` | Long text |
 | `note` | Long text |
 
@@ -42,9 +43,6 @@ the Airtable REST API.
 | `firstName` | Single line text |
 | `lastName` | Single line text |
 | `aliases` | Long text |
-| `dietaryTags` | Multiple select: `veg`, `vegan`, `GF`, `DF`, `nut allergy`, `other` |
-| `dietarySeverity` | Single select: `allergy`, `preference`, `none` |
-| `dietaryNote` | Long text |
 | `isPlusOne` | Checkbox |
 
 ### Attendance

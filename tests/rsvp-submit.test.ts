@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { RsvpEvent, RsvpGuest, RsvpParty } from '../src/lib/airtable';
-import {
-  mapDietaryTags,
-  validateSubmission,
-  type SubmissionRequest,
-} from '../src/lib/rsvp-submit';
+import { validateSubmission, type SubmissionRequest } from '../src/lib/rsvp-submit';
 
 const events: RsvpEvent[] = [
   { airtableId: 'recLunch', eventId: 'welcome-lunch', name: 'Welcome Lunch', day: 'Thu', date: '2026-09-24', time: '12pm', venue: 'TBD', allowsChildren: true, sortOrder: 10 },
@@ -29,9 +25,6 @@ function guest(over: Partial<RsvpGuest>): RsvpGuest {
     firstName: 'A',
     lastName: 'B',
     aliases: '',
-    dietaryTags: [],
-    dietarySeverity: 'none',
-    dietaryNote: '',
     isPlusOne: false,
     ...over,
   };
@@ -56,20 +49,12 @@ function baseRequest(over: Partial<SubmissionRequest> = {}): SubmissionRequest {
       { guestId: 'guest-kate', eventId: 'reception', attending: true },
     ],
     children: [{ eventId: 'welcome-lunch', count: 2 }],
-    dietaryByGuest: {
-      'guest-kate': { tags: ['gluten-free', 'nut-allergy'], severity: 'allergy', note: 'Severe' },
-    },
+    dietaryNotes: '  Kate is gluten-free, severe nut allergy  ',
     songRequests: ['First Day of My Life', ''],
     note: '  Cannot wait  ',
     ...over,
   };
 }
-
-describe('mapDietaryTags', () => {
-  it('maps wizard tag ids to Airtable choices and drops unknowns', () => {
-    assert.deepEqual(mapDietaryTags(['vegetarian', 'gluten-free', 'bogus']), ['veg', 'GF']);
-  });
-});
 
 describe('validateSubmission', () => {
   it('resolves slug ids to record ids and builds a clean write plan', () => {
@@ -88,10 +73,7 @@ describe('validateSubmission', () => {
       { partyRecordId: 'recParty', eventRecordId: 'recLunch', count: 2 },
     ]);
 
-    const kate = result.plan.guestUpdates.find((u) => u.guestRecordId === 'recKate')!;
-    assert.deepEqual(kate.dietaryTags, ['GF', 'nut allergy']);
-    assert.equal(kate.dietarySeverity, 'allergy');
-    assert.equal(kate.dietaryNote, 'Severe');
+    assert.equal(result.plan.dietaryNotes, 'Kate is gluten-free, severe nut allergy'); // trimmed
 
     assert.equal(result.plan.songRequests, 'First Day of My Life');
     assert.equal(result.plan.note, 'Cannot wait');

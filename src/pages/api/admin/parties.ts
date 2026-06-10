@@ -36,9 +36,6 @@ export const GET: APIRoute = async ({ request }) => {
             name: `${g.firstName} ${g.lastName}`.trim(),
             aliases: g.aliases,
             isPlusOne: g.isPlusOne,
-            dietaryTags: g.dietaryTags,
-            dietarySeverity: g.dietarySeverity,
-            dietaryNote: g.dietaryNote,
           })),
       }))
       .sort((a, b) => Number(a.submitted) - Number(b.submitted) || a.displayName.localeCompare(b.displayName));

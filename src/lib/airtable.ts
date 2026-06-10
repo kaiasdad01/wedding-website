@@ -50,6 +50,7 @@ export interface RsvpPartyFields {
   editToken?: string;
   submitted?: boolean;
   submittedAt?: string;
+  dietaryNotes?: string;
   songRequests?: string;
   note?: string;
 }
@@ -60,9 +61,6 @@ export interface RsvpGuestFields {
   firstName?: string;
   lastName?: string;
   aliases?: string;
-  dietaryTags?: string[];
-  dietarySeverity?: string;
-  dietaryNote?: string;
   isPlusOne?: boolean;
 }
 
@@ -88,6 +86,7 @@ export interface RsvpParty {
   email: string;
   editToken: string;
   submitted: boolean;
+  dietaryNotes: string;
   songRequests: string;
   note: string;
 }
@@ -99,9 +98,6 @@ export interface RsvpGuest {
   firstName: string;
   lastName: string;
   aliases: string;
-  dietaryTags: string[];
-  dietarySeverity: string;
-  dietaryNote: string;
   isPlusOne: boolean;
 }
 
@@ -176,6 +172,7 @@ function normalizeParty(record: AirtableRecord<RsvpPartyFields>): RsvpParty {
     email: fields.email ?? '',
     editToken: fields.editToken ?? '',
     submitted: Boolean(fields.submitted),
+    dietaryNotes: fields.dietaryNotes ?? '',
     songRequests: fields.songRequests ?? '',
     note: fields.note ?? '',
   };
@@ -191,9 +188,6 @@ function normalizeGuest(record: AirtableRecord<RsvpGuestFields>): RsvpGuest {
     firstName: fields.firstName ?? '',
     lastName: fields.lastName ?? '',
     aliases: fields.aliases ?? '',
-    dietaryTags: fields.dietaryTags ?? [],
-    dietarySeverity: fields.dietarySeverity ?? 'none',
-    dietaryNote: fields.dietaryNote ?? '',
     isPlusOne: Boolean(fields.isPlusOne),
   };
 }
