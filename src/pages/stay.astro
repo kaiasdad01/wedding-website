@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import { site } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SkipLink from '../components/SkipLink.astro';
@@ -31,7 +31,7 @@ const hotels = (await getCollection('hotels')).sort(
 
     <div class="stay__list">
       {hotels.map(async (hotel, i) => {
-        const { Content } = await hotel.render();
+        const { Content } = await render(hotel);
         const number = String(i + 1).padStart(2, '0');
         return (
           <HotelCard

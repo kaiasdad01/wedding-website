@@ -1,7 +1,8 @@
 import { defineCollection, z } from 'astro:content';
+import { glob } from 'astro/loaders';
 
 const events = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/events' }),
   schema: z.object({
     order: z.number(),
     day: z.string(),
@@ -15,7 +16,7 @@ const events = defineCollection({
 });
 
 const hotels = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/hotels' }),
   schema: ({ image }) =>
     z.object({
       order: z.number(),
@@ -28,7 +29,7 @@ const hotels = defineCollection({
 });
 
 const boulder = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/boulder' }),
   schema: z.object({
     order: z.number(),
     // Retained for back-compat with existing markdown; new layout is flat.
@@ -51,7 +52,7 @@ const boulder = defineCollection({
 });
 
 const faqs = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/faqs' }),
   schema: z.object({
     order: z.number(),
     category: z.string(),

@@ -1,0 +1,334 @@
+---
+// Host-only RSVP console. Server-rendered (not prerendered) so it stays out of
+// the static build/sitemap; the data endpoints under /api/admin enforce auth.
+export const prerender = false;
+import '../styles/tokens.css';
+import '../styles/reset.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>RSVP Admin · Jillian & Matt</title>
+  </head>
+  <body>
+    <main id="admin" class="admin">
+      <!-- Login -->
+      <section class="card login" id="login-view" hidden>
+        <h1 class="admin__h1">RSVP Admin</h1>
+        <p class="admin__muted">Host access only.</p>
+        <form id="login-form" class="login__form" novalidate>
+          <label class="field">
+            <span class="field__label">Password</span>
+            <input id="login-password" type="password" autocomplete="current-password" required />
+          </label>
+          <button class="btn btn--solid" type="submit">Sign in</button>
+          <p class="login__error" id="login-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <!-- Dashboard -->
+      <section class="dashboard" id="dashboard-view" hidden>
+        <header class="dashboard__head">
+          <div>
+            <h1 class="admin__h1">RSVP Dashboard</h1>
+            <p class="admin__muted" id="last-updated"></p>
+          </div>
+          <div class="dashboard__actions">
+            <button class="btn" id="refresh-btn" type="button">Refresh</button>
+            <button class="btn" id="logout-btn" type="button">Sign out</button>
+          </div>
+        </header>
+
+        <div class="stat-grid" id="overall"></div>
+
+        <h2 class="admin__h2">Per-event headcount</h2>
+        <div class="table-wrap"><table class="data" id="events-table"></table></div>
+
+        <h2 class="admin__h2">Import guest list (CSV)</h2>
+        <div class="card import">
+          <p class="admin__muted">
+            Columns: <code>party_id, party_display_name, first_name, last_name, aliases,
+            invited_events, is_plus_one, email</code>. Events are semicolon-separated keys.
+          </p>
+          <input id="import-file" type="file" accept=".csv,text/csv" />
+          <details class="import__paste">
+            <summary>or paste CSV</summary>
+            <textarea id="import-text" rows="5" placeholder="party_id,party_display_name,first_name,..."></textarea>
+          </details>
+          <button class="btn btn--solid" id="import-btn" type="button">Import</button>
+          <p class="import__result" id="import-result" role="status" hidden></p>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <h2 class="admin__h2">Dietary</h2>
+            <ul class="list" id="dietary-list"></ul>
+          </div>
+          <div>
+            <h2 class="admin__h2">Song requests</h2>
+            <ul class="list" id="songs-list"></ul>
+          </div>
+        </div>
+
+        <h2 class="admin__h2">Outstanding parties</h2>
+        <ul class="list" id="outstanding-list"></ul>
+
+        <h2 class="admin__h2">All parties</h2>
+        <div class="table-wrap"><table class="data" id="parties-table"></table></div>
+      </section>
+    </main>
+
+    <script>
+      type EventStat = { eventId: string; name: string; adults: number; kids: number; headcount: number; declines: number; invitedParties: number };
+      type Dietary = { party: string; note: string };
+      type Outstanding = { partyId: string; displayName: string; guestCount: number };
+      type Analytics = {
+        overall: { invitedParties: number; submittedParties: number; outstandingParties: number; responseRatePct: number };
+        perEvent: EventStat[];
+        dietary: Dietary[];
+        songs: string[];
+        outstanding: Outstanding[];
+      };
+      type PartyDetail = {
+        partyId: string; displayName: string; email: string; submitted: boolean;
+        invitedEvents: string[];
+        guests: Array<{ name: string; aliases: string; isPlusOne: boolean }>;
+      };
+
+      const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+      const loginView = $('login-view');
+      const dashboardView = $('dashboard-view');
+      let pollTimer: number | undefined;
+
+      function esc(value: string): string {
+        return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function showLogin(): void {
+        if (pollTimer) window.clearInterval(pollTimer);
+        if (loginView) loginView.hidden = false;
+        if (dashboardView) dashboardView.hidden = true;
+        $('login-password')?.focus();
+      }
+
+      function showDashboard(): void {
+        if (loginView) loginView.hidden = true;
+        if (dashboardView) dashboardView.hidden = false;
+      }
+
+      function renderOverall(a: Analytics): void {
+        const el = $('overall');
+        if (!el) return;
+        const cells = [
+          { label: 'Parties invited', value: a.overall.invitedParties },
+          { label: 'RSVPed', value: a.overall.submittedParties },
+          { label: 'Outstanding', value: a.overall.outstandingParties },
+          { label: 'Response rate', value: `${a.overall.responseRatePct}%` },
+        ];
+        el.innerHTML = cells
+          .map((c) => `<div class="stat"><span class="stat__value">${esc(String(c.value))}</span><span class="stat__label">${esc(c.label)}</span></div>`)
+          .join('');
+      }
+
+      function renderEvents(a: Analytics): void {
+        const table = $('events-table');
+        if (!table) return;
+        const rows = a.perEvent
+          .map(
+            (e) => `<tr>
+              <td>${esc(e.name)}</td>
+              <td>${e.adults}</td><td>${e.kids}</td>
+              <td><strong>${e.headcount}</strong></td>
+              <td>${e.declines}</td>
+              <td><a class="btn btn--sm" href="/api/admin/export?eventId=${encodeURIComponent(e.eventId)}">CSV</a></td>
+            </tr>`,
+          )
+          .join('');
+        table.innerHTML = `<thead><tr><th>Event</th><th>Adults</th><th>Kids</th><th>Headcount</th><th>Declines</th><th>Export</th></tr></thead><tbody>${rows}</tbody>`;
+      }
+
+      function renderLists(a: Analytics): void {
+        const diet = $('dietary-list');
+        if (diet) {
+          diet.innerHTML = a.dietary.length
+            ? a.dietary
+                .map((d) => `<li><strong>${esc(d.party)}</strong>: ${esc(d.note)}</li>`)
+                .join('')
+            : '<li class="admin__muted">No dietary needs yet.</li>';
+        }
+        const songs = $('songs-list');
+        if (songs) {
+          songs.innerHTML = a.songs.length
+            ? a.songs.map((s) => `<li>${esc(s)}</li>`).join('')
+            : '<li class="admin__muted">No song requests yet.</li>';
+        }
+        const out = $('outstanding-list');
+        if (out) {
+          out.innerHTML = a.outstanding.length
+            ? a.outstanding.map((p) => `<li>${esc(p.displayName)} <span class="admin__muted">(${p.guestCount})</span></li>`).join('')
+            : '<li class="admin__muted">Everyone has responded! 🎉</li>';
+        }
+      }
+
+      function renderParties(parties: PartyDetail[]): void {
+        const table = $('parties-table');
+        if (!table) return;
+        const rows = parties
+          .map((p) => {
+            const guests = p.guests.map((g) => esc(g.name) + (g.isPlusOne ? ' <em>(+1)</em>' : '')).join(', ');
+            return `<tr>
+              <td>${p.submitted ? '✅' : '⏳'}</td>
+              <td>${esc(p.displayName)}</td>
+              <td>${guests}</td>
+              <td>${p.invitedEvents.map(esc).join(', ')}</td>
+              <td>${esc(p.email)}</td>
+            </tr>`;
+          })
+          .join('');
+        table.innerHTML = `<thead><tr><th></th><th>Party</th><th>Guests</th><th>Invited</th><th>Email</th></tr></thead><tbody>${rows}</tbody>`;
+      }
+
+      async function loadAll(): Promise<boolean> {
+        const [aRes, pRes] = await Promise.all([
+          fetch('/api/admin/analytics', { headers: { Accept: 'application/json' } }),
+          fetch('/api/admin/parties', { headers: { Accept: 'application/json' } }),
+        ]);
+        if (aRes.status === 401 || pRes.status === 401) {
+          showLogin();
+          return false;
+        }
+        const aData = await aRes.json();
+        const pData = await pRes.json();
+        if (aData?.ok) {
+          renderOverall(aData.analytics);
+          renderEvents(aData.analytics);
+          renderLists(aData.analytics);
+        }
+        if (pData?.ok) renderParties(pData.parties);
+        const stamp = $('last-updated');
+        if (stamp) stamp.textContent = `Updated ${new Date().toLocaleTimeString()}`;
+        return true;
+      }
+
+      async function enterDashboard(): Promise<void> {
+        showDashboard();
+        await loadAll();
+        if (pollTimer) window.clearInterval(pollTimer);
+        pollTimer = window.setInterval(loadAll, 20_000);
+      }
+
+      // Login
+      $('login-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const pwd = ($('login-password') as HTMLInputElement | null)?.value ?? '';
+        const err = $('login-error');
+        if (err) err.hidden = true;
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pwd }),
+        });
+        const data = await res.json().catch(() => null);
+        if (res.ok && data?.ok) {
+          await enterDashboard();
+        } else if (err) {
+          err.textContent = data?.message ?? 'Sign in failed.';
+          err.hidden = false;
+        }
+      });
+
+      $('logout-btn')?.addEventListener('click', async () => {
+        await fetch('/api/admin/logout', { method: 'POST' });
+        showLogin();
+      });
+
+      $('refresh-btn')?.addEventListener('click', () => void loadAll());
+
+      // Import
+      $('import-btn')?.addEventListener('click', async () => {
+        const fileInput = $('import-file') as HTMLInputElement | null;
+        const textInput = $('import-text') as HTMLTextAreaElement | null;
+        const result = $('import-result');
+        let csv = textInput?.value.trim() ?? '';
+        if (!csv && fileInput?.files?.[0]) csv = await fileInput.files[0].text();
+        if (!csv) {
+          if (result) { result.textContent = 'Choose a CSV file or paste rows first.'; result.hidden = false; }
+          return;
+        }
+        if (result) { result.textContent = 'Importing...'; result.hidden = false; }
+        const res = await fetch('/api/admin/import', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ csv }),
+        });
+        const data = await res.json().catch(() => null);
+        if (res.ok && data?.ok) {
+          const s = data.summary;
+          const unknown = data.unknownEvents?.length ? ` · Unknown events ignored: ${data.unknownEvents.join(', ')}` : '';
+          if (result) result.textContent = `Imported: ${s.partiesCreated} new + ${s.partiesUpdated} updated parties, ${s.guestsCreated} new + ${s.guestsUpdated} updated guests.${unknown}`;
+          if (textInput) textInput.value = '';
+          if (fileInput) fileInput.value = '';
+          await loadAll();
+        } else if (result) {
+          const issues = data?.issues?.map((i: { line: number; message: string }) => `line ${i.line}: ${i.message}`).join('; ');
+          result.textContent = data?.message ? `${data.message}${issues ? ' — ' + issues : ''}` : 'Import failed.';
+        }
+      });
+
+      // Boot: try the dashboard; fall back to login if unauthorized.
+      (async () => {
+        const ok = await loadAll().catch(() => false);
+        if (ok) await enterDashboard();
+        else showLogin();
+      })();
+    </script>
+
+    <style>
+      :global(body) {
+        background: var(--cream);
+        color: var(--wine);
+        font-family: var(--font-body, Georgia, serif);
+        margin: 0;
+      }
+      .admin { max-width: 1000px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+      .admin__h1 { font-family: var(--font-display); font-weight: normal; font-size: 2rem; margin: 0; }
+      .admin__h2 { font-family: var(--font-display); font-weight: normal; font-size: 1.4rem; margin: 2rem 0 0.75rem; }
+      .admin__muted { color: var(--sage); font-size: 0.95rem; }
+      .card { border: 1px solid var(--sage); background: color-mix(in srgb, var(--cream) 92%, white); padding: 1.5rem; }
+      .login { max-width: 420px; margin: 4rem auto; }
+      .field { display: grid; gap: 0.35rem; margin-bottom: 1rem; }
+      .field__label { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem; }
+      .field input, .import textarea {
+        min-height: 44px; padding: 0.5rem 0.75rem; border: 1px solid var(--wine);
+        background: var(--cream); color: var(--wine); font: inherit; width: 100%; box-sizing: border-box;
+      }
+      .login__error, .import__result { color: var(--terracotta); margin: 0.5rem 0 0; }
+      .btn {
+        min-height: 44px; padding: 0 1.1rem; border: 1px solid var(--wine); background: transparent;
+        color: var(--wine); font: inherit; cursor: pointer; text-decoration: none; display: inline-flex;
+        align-items: center; justify-content: center;
+      }
+      .btn--solid { background: var(--wine); color: var(--cream); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.85rem; }
+      .btn--sm { min-height: 32px; padding: 0 0.7rem; font-size: 0.8rem; }
+      .btn:hover { background: var(--terracotta); border-color: var(--terracotta); color: var(--cream); }
+      .dashboard__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+      .dashboard__actions { display: flex; gap: 0.5rem; }
+      .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+      .stat { border: 1px solid var(--sage); padding: 1rem; text-align: center; background: color-mix(in srgb, var(--cream) 96%, white); }
+      .stat__value { display: block; font-family: var(--font-display); font-size: 2.2rem; color: var(--wine); }
+      .stat__label { color: var(--sage); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; }
+      .table-wrap { overflow-x: auto; }
+      table.data { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+      table.data th, table.data td { text-align: left; padding: 0.5rem 0.65rem; border-bottom: 1px solid color-mix(in srgb, var(--sage) 35%, transparent); }
+      table.data th { color: var(--sage); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.08em; }
+      .list { padding-left: 1.1rem; line-height: 1.6; }
+      .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; }
+      .import input[type="file"] { margin: 0.5rem 0; display: block; }
+      .import__paste { margin: 0.5rem 0; }
+      .import code { font-size: 0.82rem; word-break: break-word; }
+    </style>
+  </body>
+</html>

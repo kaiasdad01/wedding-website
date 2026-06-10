@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ideation: RSVP Experience for the Wedding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap">
+<style>
+  :root {
+    --cream: #fff8ee;
+    --paper: #fffdf8;
+    --wine: #6e1f2a;
+    --wine-soft: #f3e3e2;
+    --sage: #7A8F7A;
+    --sage-soft: #e7ede6;
+    --terracotta: #d4997a;
+    --terracotta-soft: #f6e7df;
+    --blue: #d4e1ef;
+    --blue-soft: #eef3f9;
+    --gold: #D9A21B;
+    --ink: #2c2422;
+    --ink-soft: #5d5450;
+    --rule: #e4d8c8;
+    --bg: var(--cream);
+    --card: var(--paper);
+    --display: "Fraunces", "Cormorant Garamond", Georgia, serif;
+    --body: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --maxw: 940px;
+  }
+  [data-theme="dark"] {
+    --cream: #1c1715;
+    --paper: #24201d;
+    --wine: #e7a9ae;
+    --wine-soft: #3a2125;
+    --sage: #a9bda8;
+    --sage-soft: #232b24;
+    --terracotta: #e0ad93;
+    --terracotta-soft: #33241d;
+    --blue: #b8cce4;
+    --blue-soft: #1f2730;
+    --gold: #e6b53f;
+    --ink: #efe7dd;
+    --ink-soft: #b9aca0;
+    --rule: #3a322c;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 1.18rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .wrap { max-width: var(--maxw); margin-inline: auto; padding: clamp(1.25rem, 4vw, 3rem) clamp(1rem, 4vw, 2rem) 5rem; }
+  p { max-width: 72ch; }
+  a { color: var(--wine); text-underline-offset: 3px; }
+
+  /* Header */
+  .doc-head { border-bottom: 2px solid var(--wine); padding-bottom: 1.5rem; margin-bottom: 2rem; }
+  .eyebrow {
+    font-family: var(--body); font-style: italic; color: var(--sage);
+    letter-spacing: 0.22em; text-transform: uppercase; font-size: 0.82rem; margin: 0 0 0.4rem;
+  }
+  h1 {
+    font-family: var(--display); font-weight: 500; color: var(--wine);
+    font-size: clamp(2.1rem, 5vw, 3.1rem); line-height: 1.08; margin: 0 0 0.9rem; letter-spacing: 0.01em;
+  }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; font-size: 0.95rem; color: var(--ink-soft); align-items: center; }
+  .meta .chip {
+    font-family: var(--body); font-size: 0.82rem; letter-spacing: 0.05em;
+    background: var(--sage-soft); color: var(--ink); border: 1px solid var(--rule);
+    padding: 0.15rem 0.6rem; border-radius: 999px;
+  }
+  .meta time { font-variant-numeric: tabular-nums; }
+
+  /* Theme toggle */
+  .theme-toggle {
+    margin-left: auto; cursor: pointer; background: transparent; border: 1px solid var(--rule);
+    color: var(--ink-soft); font-family: var(--body); font-size: 0.85rem; border-radius: 999px;
+    padding: 0.2rem 0.7rem; letter-spacing: 0.04em;
+  }
+  .theme-toggle:hover { border-color: var(--terracotta); color: var(--wine); }
+
+  /* Stats strip */
+  .stats { display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 1.6rem 0 0; }
+  .stat {
+    flex: 1 1 130px; border: 1px solid var(--rule); background: var(--card);
+    padding: 0.7rem 0.9rem; border-radius: 4px;
+  }
+  .stat b { display: block; font-family: var(--display); font-size: 1.7rem; color: var(--wine); font-weight: 600; line-height: 1; }
+  .stat span { font-size: 0.85rem; color: var(--ink-soft); letter-spacing: 0.03em; }
+
+  /* Sections */
+  section { margin-top: 2.8rem; }
+  h2 {
+    font-family: var(--display); font-weight: 500; color: var(--wine); font-size: clamp(1.5rem, 3vw, 1.9rem);
+    margin: 0 0 0.4rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--rule);
+  }
+  h2 .num { color: var(--terracotta); font-size: 0.75em; margin-right: 0.5rem; }
+  .lead { color: var(--ink-soft); font-style: italic; margin-top: 0.3rem; }
+
+  /* Grounding */
+  .grounding dt { font-family: var(--body); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.78rem; color: var(--sage); font-weight: 600; margin-top: 1rem; }
+  .grounding dd { margin: 0.2rem 0 0; }
+  .grounding dd + dd { margin-top: 0.2rem; }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; padding: 0; list-style: none; }
+  .pill-list li { background: var(--blue-soft); border: 1px solid var(--rule); border-radius: 999px; padding: 0.2rem 0.7rem; font-size: 0.9rem; }
+
+  /* Axes */
+  .axes { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.55rem; }
+  .axes li { display: flex; gap: 0.7rem; align-items: baseline; padding: 0.55rem 0.8rem; background: var(--card); border: 1px solid var(--rule); border-left: 3px solid var(--sage); border-radius: 3px; }
+  .axes .ax { font-family: var(--display); font-weight: 600; color: var(--wine); font-size: 1.05rem; }
+
+  /* Jump list */
+  .jump { margin: 0.8rem 0 1.6rem; padding: 0.9rem 1.1rem; background: var(--blue-soft); border: 1px solid var(--rule); border-radius: 4px; }
+  .jump b { font-family: var(--body); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.74rem; color: var(--sage); }
+  .jump ol { margin: 0.5rem 0 0; padding-left: 1.3rem; columns: 2; column-gap: 1.6rem; }
+  .jump li { margin-bottom: 0.25rem; }
+  .jump a { text-decoration: none; }
+  .jump a:hover { text-decoration: underline; }
+  @media (max-width: 620px){ .jump ol { columns: 1; } }
+
+  /* Idea cards */
+  .idea {
+    background: var(--card); border: 1px solid var(--rule); border-radius: 6px;
+    padding: 1.3rem 1.4rem 1.5rem; margin-bottom: 1.4rem; scroll-margin-top: 1rem;
+  }
+  .idea-head { display: flex; align-items: baseline; gap: 0.7rem; flex-wrap: wrap; }
+  .idea-id {
+    font-family: var(--display); font-weight: 600; color: var(--cream); background: var(--wine);
+    border-radius: 999px; min-width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1rem; padding: 0 0.55rem;
+  }
+  [data-theme="dark"] .idea-id { color: #1c1715; }
+  .idea h3 { font-family: var(--display); font-weight: 600; color: var(--wine); font-size: 1.32rem; margin: 0; line-height: 1.2; flex: 1 1 14rem; }
+  .badges { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.9rem; }
+  .badge {
+    font-family: var(--body); font-size: 0.8rem; letter-spacing: 0.04em; border-radius: 999px;
+    padding: 0.18rem 0.65rem; border: 1px solid var(--rule);
+  }
+  .badge.axis { background: var(--sage-soft); color: var(--ink); }
+  .badge.conf { background: var(--terracotta-soft); color: var(--ink); }
+  .badge.cx { background: var(--blue-soft); color: var(--ink); }
+  .badge.basis { background: var(--wine-soft); color: var(--ink); }
+  .field { margin-top: 1rem; }
+  .field > .label { font-family: var(--body); text-transform: uppercase; letter-spacing: 0.13em; font-size: 0.74rem; color: var(--sage); font-weight: 600; display: block; margin-bottom: 0.15rem; }
+  .basis-tag { font-family: var(--display); font-weight: 600; color: var(--terracotta); font-style: normal; }
+  figure { margin: 1.1rem 0 0; }
+  figure svg { width: 100%; height: auto; display: block; background: var(--paper); border: 1px solid var(--rule); border-radius: 5px; }
+  figcaption { font-size: 0.88rem; color: var(--ink-soft); font-style: italic; margin-top: 0.4rem; text-align: center; }
+
+  /* SVG tokens */
+  .svg-box { fill: var(--card); stroke: var(--sage); stroke-width: 1.5; }
+  .svg-box-wine { fill: var(--wine-soft); stroke: var(--wine); stroke-width: 1.5; }
+  .svg-box-terr { fill: var(--terracotta-soft); stroke: var(--terracotta); stroke-width: 1.5; }
+  .svg-box-blue { fill: var(--blue-soft); stroke: var(--sage); stroke-width: 1.5; }
+  .svg-t { font-family: "Cormorant Garamond", Georgia, serif; fill: var(--ink); }
+  .svg-t-strong { font-family: "Fraunces", Georgia, serif; fill: var(--wine); font-weight: 600; }
+  .svg-arrow { stroke: var(--ink-soft); stroke-width: 1.4; fill: none; marker-end: url(#arrowhead); }
+  .svg-label { font-family: "Cormorant Garamond", Georgia, serif; fill: var(--ink-soft); paint-order: stroke fill; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+
+  /* Rejection table */
+  table { width: 100%; border-collapse: collapse; margin-top: 0.8rem; font-size: 1.02rem; }
+  th, td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-family: var(--body); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.78rem; color: var(--sage); }
+  td.idx { color: var(--terracotta); font-family: var(--display); font-weight: 600; width: 2rem; }
+  td.rej { font-style: italic; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  /* Footer */
+  .composition-signal { margin-top: 3.5rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); font-size: 0.85rem; color: var(--ink-soft); font-style: italic; }
+  .composition-signal code { font-style: normal; background: var(--sage-soft); padding: 0.1rem 0.35rem; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="doc-head">
+    <p class="eyebrow">Compound Engineering · Ideation</p>
+    <h1>RSVP Experience for the Wedding</h1>
+    <div class="meta">
+      <span class="chip">Topic: rsvp-experience</span>
+      <span class="chip">Mode: repo-grounded</span>
+      <span class="chip">Focus: RSVP Experience for Wedding</span>
+      <time datetime="2026-06-09">2026-06-09</time>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">☾ Dark</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>48</b><span>raw candidates</span></div>
+      <div class="stat"><b>7</b><span>survivors</span></div>
+      <div class="stat"><b>10</b><span>cut, with reasons</span></div>
+      <div class="stat"><b>5</b><span>topic axes covered</span></div>
+      <div class="stat"><b>6</b><span>ideation lenses</span></div>
+    </div>
+  </header>
+
+  <section id="grounding">
+    <h2><span class="num">§</span>Grounding Context</h2>
+    <p class="lead">What these ideas were qualified against — the live codebase plus the existing build spec.</p>
+    <dl class="grounding">
+      <dt>Project</dt>
+      <dd><strong>mattandjill.wedding</strong> — Astro static site, currently on GitHub Pages. A multi-event destination-wedding weekend in Lyons, CO (Sep 25 2026). Palette: wine / sage / terracotta / cream. Typography: Safira March (headers), Cormorant Garamond (body), Halimum (accents). Voice: <em>warm &amp; inviting, deliberately not sappy or traditional — UX-first, with moments of delight, mobile-first, and a high accessibility bar.</em> Notion is already wired in (FAQs are pulled from a Notion DB at build time).</dd>
+      <dt>Current state of /rsvp</dt>
+      <dd>A placeholder card with a disabled button pointing at an (undefined) third-party RSVPify URL. <code>RsvpLookup.astro</code> already dispatches an <code>rsvp:continue</code> event but today only personalizes a greeting; <code>RsvpEmbed.astro</code> is the RSVPify iframe slated for retirement.</dd>
+      <dt>Existing spec (treated as constraint)</dt>
+      <dd>A detailed v1 build spec already exists: a custom 6-step wizard (lookup by name → confirm party → per-event/per-person attendance with a kids add-on and an adults-only Reception → questions: per-guest dietary, song request, open note → review → confirm + email). Backend: migrate to Vercel hybrid rendering (static pages + <code>prerender=false</code> API routes). Store: Airtable or reuse Notion. Email: Resend. Data model: Party / Guest (with nickname aliases) / Event (<code>allowsChildren</code>) / Attendance (per guest × event) / ChildAttendance. A thin admin console handles import, event tagging, analytics, and venue CSV export. A P1 <code>editToken</code> already exists in the model for edit-after-submit.</dd>
+      <dt>The four events</dt>
+      <dd>Welcome Lunch (Thu — restricted invite, kids ok) · Welcome Drinks (Thu — all, kids ok) · Wedding Reception (Fri — all, <strong>no kids</strong>) · Brewery Day (Sat — all, kids ok). RSVP deadline July 15 2026. Plus-ones are pre-loaded by the hosts; lookup is by name only (no passwords).</dd>
+      <dt>External prior art</dt>
+      <dd>Joy's tag-filtered "Smart RSVP" (guests only see invited events; email tiebreaker for duplicate names). Zola's documented <em>name-not-found dead-end</em> ("contact the couple," high drop-off). Partiful's phone-identity + 3-state response + visible going-list. Magic-link invites where the invitation <em>is</em> the credential. Airline PNR (code + surname covers a party). Spotify collaborative playlists. W3C multi-step-form a11y (Step X of Y, focus management, ≥44px targets — legally load-bearing under WCAG 2.2 / ADA Title II 2026).</dd>
+    </dl>
+  </section>
+
+  <section id="axes">
+    <h2><span class="num">§</span>Topic Axes</h2>
+    <p class="lead">The RSVP experience decomposed into five orthogonal surfaces. Every survivor below is tagged to the one it most centrally targets; the set spreads across all five.</p>
+    <ol class="axes">
+      <li><span class="ax">A · Lookup &amp; identity</span> — finding your invitation, nicknames, disambiguation, escape hatches</li>
+      <li><span class="ax">B · Response mechanics</span> — per-event/per-person toggles, kids, split parties, declines</li>
+      <li><span class="ax">C · Questions &amp; personalization</span> — dietary, songs, notes, delight</li>
+      <li><span class="ax">D · Confirmation, follow-through &amp; edits</span> — email, edit links, reminders, the deadline</li>
+      <li><span class="ax">E · Host / admin &amp; data</span> — headcounts, analytics, venue exports, nudges</li>
+    </ol>
+  </section>
+
+  <section id="ideas">
+    <h2><span class="num">§</span>Ranked Ideas</h2>
+    <p class="lead">Seven survivors, ranked. Each carries a basis you can verify, the rationale, and the honest downside.</p>
+
+    <nav class="jump" aria-label="Jump to idea">
+      <b>The seven survivors</b>
+      <ol>
+        <li><a href="#idea1">Identity without friction</a></li>
+        <li><a href="#idea2">Per-person, per-event done right</a></li>
+        <li><a href="#idea3">The living RSVP</a></li>
+        <li><a href="#idea4">Structure at capture, reuse everywhere</a></li>
+        <li><a href="#idea5">Song requests as a living playlist</a></li>
+        <li><a href="#idea6">Confirmation email as weekend launchpad</a></li>
+        <li><a href="#idea7">Hosts stop chasing</a></li>
+      </ol>
+    </nav>
+
+    <!-- IDEA 1 -->
+    <article class="idea" id="idea1">
+      <div class="idea-head">
+        <span class="idea-id">1</span>
+        <h3>Identity without friction: the invite link <em>is</em> the credential, and typed-name lookup never dead-ends</h3>
+      </div>
+      <div class="badges">
+        <span class="badge axis">Axis A · Lookup &amp; identity</span>
+        <span class="badge basis">Basis: direct + external</span>
+        <span class="badge conf">Confidence 90%</span>
+        <span class="badge cx">Complexity Medium</span>
+      </div>
+
+      <div class="field">
+        <span class="label">Description</span>
+        <p>Mint a per-party token at guest-list import time and bake it into the invitation as a short URL + QR ("mattandjill.wedding/r/7Q3K"). Tapping it drops the guest straight onto <em>their</em> party, skipping the lookup step entirely — no typing a name, no "is this you?", no way for a stranger to enumerate the guest list from a search box. The name-lookup wizard survives as the graceful <em>fallback</em> for anyone who lost their card: normalize input (lowercase, strip accents/punctuation, collapse whitespace) and match against a per-guest alias table; on a near-miss, show "Did you mean…?" candidates; on a true miss, never hard-fail — capture name + email as an "I think I'm invited" lead routed to the hosts. Every logged miss becomes a one-click "promote to alias" in admin, so match rate ratchets upward exactly as volume peaks near the deadline.</p>
+      </div>
+
+      <figure>
+        <svg viewBox="0 0 860 250" role="img" aria-label="Two identity paths: the invite link routes straight into the party; a typed name is normalized and either matches, offers did-you-mean candidates, or is captured as a host lead — never a dead end.">
+          <defs>
+            <marker id="arrowhead" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#5d5450"/></marker>
+          </defs>
+          <!-- Path 1: link -->
+          <rect class="svg-box-terr" x="20" y="22" width="180" height="48" rx="5"/>
+          <text class="svg-t-strong" x="110" y="42" text-anchor="middle" font-size="16">Invite link / QR</text>
+          <text class="svg-t" x="110" y="60" text-anchor="middle" font-size="13">(token in the invitation)</text>
+          <path class="svg-arrow" d="M200,46 L300,46"/>
+          <text class="svg-label" x="250" y="38" text-anchor="middle" font-size="12.5">straight in</text>
+          <rect class="svg-box-wine" x="300" y="22" width="170" height="48" rx="5"/>
+          <text class="svg-t-strong" x="385" y="51" text-anchor="middle" font-size="16">Your party, ready</text>
+
+          <!-- Path 2: typed name -->
+          <rect class="svg-box" x="20" y="135" width="180" height="48" rx="5"/>
+          <text class="svg-t-strong" x="110" y="155" text-anchor="middle" font-size="16">Typed name</text>
+          <text class="svg-t" x="110" y="173" text-anchor="middle" font-size="13">(lost-your-link path)</text>
+          <path class="svg-arrow" d="M200,159 L262,159"/>
+          <rect class="svg-box-blue" x="262" y="135" width="150" height="48" rx="5"/>
+          <text class="svg-t-strong" x="337" y="154" text-anchor="middle" font-size="14.5">Normalize</text>
+          <text class="svg-t" x="337" y="171" text-anchor="middle" font-size="12.5">+ alias match</text>
+
+          <path class="svg-arrow" d="M412,150 L500,100"/>
+          <text class="svg-label" x="452" y="112" text-anchor="middle" font-size="12">match</text>
+          <path class="svg-arrow" d="M412,159 L500,159"/>
+          <text class="svg-label" x="456" y="151" text-anchor="middle" font-size="12">near-miss</text>
+          <path class="svg-arrow" d="M412,168 L500,218"/>
+          <text class="svg-label" x="452" y="207" text-anchor="middle" font-size="12">no match</text>
+
+          <rect class="svg-box-wine" x="500" y="78" width="200" height="42" rx="5"/>
+          <text class="svg-t-strong" x="600" y="104" text-anchor="middle" font-size="15">Into your party</text>
+          <rect class="svg-box" x="500" y="138" width="200" height="42" rx="5"/>
+          <text class="svg-t" x="600" y="164" text-anchor="middle" font-size="14.5">"Did you mean…?"</text>
+          <rect class="svg-box-terr" x="500" y="198" width="200" height="42" rx="5"/>
+          <text class="svg-t" x="600" y="218" text-anchor="middle" font-size="14">Captured as host lead</text>
+          <text class="svg-t" x="600" y="233" text-anchor="middle" font-size="12.5">(never a dead end)</text>
+        </svg>
+        <figcaption>Two paths to identity — the link removes the step entirely; the fallback degrades gracefully instead of failing.</figcaption>
+      </figure>
+
+      <div class="field">
+        <span class="label">Basis</span>
+        <p><span class="basis-tag">direct:</span> the data model already carries a per-party <code>editToken</code> and a <code>/load?token=</code> endpoint, and Guest already has an <code>aliases</code> field "critical for lookup" — the primitives exist; this just mints the token earlier and operationalizes the alias loop the spec already calls for ("log misses… add aliases"). <span class="basis-tag">external:</span> magic-link invites (Partiful/Evite) make the invitation the credential with no search bar; Zola's name-not-found "contact the couple" is a documented major drop-off; airline PNR uses code+surname specifically to prevent enumeration.</p>
+      </div>
+      <div class="field">
+        <span class="label">Rationale</span>
+        <p>Step 1 is the single highest-drop-off, highest-anxiety, most error-prone moment in any RSVP flow ("is my name spelled the way they stored it?") <em>and</em> the only real privacy hole (an open name search lets anyone enumerate the guest list). The token closes both at once and makes the "capture email in the wizard?" open question moot for everyone who arrives by link — you already have their address. One artifact, created once at import, becomes the identity key for lookup, edit, reminders, and day-of comms.</p>
+      </div>
+      <div class="field">
+        <span class="label">Downsides</span>
+        <p>Requires per-party tokens printed on physical invitations (a print-coordination dependency) and a forwarding caveat — a shared link could let one guest open another's party, so it should authorize <em>their</em> party only, not the whole list. The fallback lookup still has to be built well; the link doesn't eliminate it, it demotes it.</p>
+      </div>
+    </article>
+
+    <!-- IDEA 2 -->
+    <article class="idea" id="idea2">
+      <div class="idea-head">
+        <span class="idea-id">2</span>
+        <h3>Per-person, per-event done right: independent toggles, first-class kids, an adults-only Reception handled with grace</h3>
+      </div>
+      <div class="badges">
+        <span class="badge axis">Axis B · Response mechanics</span>
+        <span class="badge basis">Basis: direct</span>
+        <span class="badge conf">Confidence 85%</span>
+        <span class="badge cx">Complexity Medium</span>
+      </div>
+      <div class="field">
+        <span class="label">Description</span>
+        <p>Render only the events a party is invited to, and for each event show a clear per-person toggle that starts <em>unselected</em> — so "Chris yes Thursday, Kate no" falls out natively and no one is silently pre-counted. Make children first-class: pre-load each party's kids and show a kid toggle on the three kid-friendly events. On the Friday Reception (<code>allowsChildren=false</code>) never render a kids control — instead show a warm inline note ("This evening is an adults-only celebration — go enjoy it," optionally with local sitter info) so a parent hits an explanation, not an unexplained block. Give every person an explicit, non-awkward "won't make it" path so a decline is a real recorded answer, not silence.</p>
+      </div>
+      <div class="field">
+        <span class="label">Basis</span>
+        <p><span class="basis-tag">direct:</span> the event rules are explicit — Reception is the only <code>allowsChildren=false</code> event while the other three allow kids; the data model is one Attendance row per guest×event, so the UI must mirror that 1:1. The spec itself flags "kids bolted-on, not first-class" as a known platform failure to avoid.</p>
+      </div>
+      <div class="field">
+        <span class="label">Rationale</span>
+        <p>This is the core interaction — get it wrong and every downstream number is wrong. Unselected-by-default protects four <em>paid</em> per-head venue counts from skim-and-submit inflation; per-person independence prevents the "email us, actually Kate can't do Thursday" clarifications that this whole custom build exists to eliminate; and the graceful adults-only message converts a likely support email into a handled moment.</p>
+      </div>
+      <div class="field">
+        <span class="label">Downsides</span>
+        <p>Unselected defaults mean a distracted guest could under-report (toggle nothing and submit) — mitigated by the Review step surfacing "you've said no to everything, is that right?". Per-person kid handling needs the guest list to actually carry children, which is a host data-entry cost at import.</p>
+      </div>
+    </article>
+
+    <!-- IDEA 3 -->
+    <article class="idea" id="idea3">
+      <div class="idea-head">
+        <span class="idea-id">3</span>
+        <h3>The living RSVP: one permanent editable link, and a soft-close at the deadline</h3>
+      </div>
+      <div class="badges">
+        <span class="badge axis">Axis D · Confirmation &amp; follow-through</span>
+        <span class="badge basis">Basis: direct + reasoned</span>
+        <span class="badge conf">Confidence 85%</span>
+        <span class="badge cx">Complexity Low–Medium</span>
+      </div>
+      <div class="field">
+        <span class="label">Description</span>
+        <p>Don't build "edit-after-submit" as a separate P1 feature — fold it into P0 by making the confirmation email's tokenized link reopen the <em>live</em> wizard at the Review step. The RSVP is never locked; the confirmation is simply a permalink to your own editable response ("Manage your RSVP," not just "You're confirmed"). The same token-keyed load/save path also gives you abandonment recovery and cross-device resume for free — they're the same mechanism. At the July 15 deadline, don't slam a disabled door: <em>soft-close</em>. The form flips posture — "we've sent final counts to our venues; let us know if anything changes and we'll do our best" — while still accepting late and changed responses.</p>
+      </div>
+      <div class="field">
+        <span class="label">Basis</span>
+        <p><span class="basis-tag">direct:</span> the spec already specifies a confirmation email, an <code>editToken</code> link, and <code>/load</code> + <code>/update</code> endpoints — and lists "deadline enforcement: close form vs nudge" as an open question. Today <code>rsvp.astro</code> fakes an "Edit your RSVP" link that just points back at the same RSVPify URL with no identity continuity. <span class="basis-tag">reasoned:</span> abandonment recovery, cross-device resume, and edit-after-submit are three names for "rehydrate this party's selections into the wizard" — building one path serves all three, so the P1 edit feature becomes nearly free.</p>
+      </div>
+      <div class="field">
+        <span class="label">Rationale</span>
+        <p>Plans change across the months between RSVP and a September wedding. Without self-serve editing, <em>every</em> change becomes an email to jillianmattco@gmail.com that the hosts reconcile by hand — the dominant ongoing host burden. A hard deadline-close punishes exactly the late long-tail you most need to chase; a soft-close keeps that channel open while honestly signaling the count is set.</p>
+      </div>
+      <div class="field">
+        <span class="label">Downsides</span>
+        <p>An always-editable record needs a clear "counts locked" signal so guests don't assume a post-deadline change is guaranteed to the caterer. Token links in email carry a mild security surface (anyone with the link can edit that party) — acceptable for a wedding, but worth a conscious call.</p>
+      </div>
+    </article>
+
+    <!-- IDEA 4 -->
+    <article class="idea" id="idea4">
+      <div class="idea-head">
+        <span class="idea-id">4</span>
+        <h3>Structure at capture, reuse everywhere: severity-tagged dietary, and the RSVP as the day-of logistics spine</h3>
+      </div>
+      <div class="badges">
+        <span class="badge axis">Axis C · Questions &amp; personalization</span>
+        <span class="badge basis">Basis: reasoned + external</span>
+        <span class="badge conf">Confidence 80%</span>
+        <span class="badge cx">Complexity Medium</span>
+      </div>
+      <div class="field">
+        <span class="label">Description</span>
+        <p>Capture dietary as <em>structured</em> input, not free text: tap-to-select chips (vegetarian / vegan / GF / dairy-free / nut allergy / other→note) <strong>plus a severity flag</strong> that distinguishes a life-threatening allergy from a preference — the way a professional kitchen ticket flags "ALLERGY: NUTS" in red, separate from "no cilantro." Because the answer is machine-countable the instant it's entered, the caterer headcount and the admin "deduped dietary list" become a one-line rollup instead of hand-tallied prose. Then lean into the bigger frame: the RSVP is the <em>data-acquisition event</em> for the whole weekend. While you have the guest's attention, capture two cheap extra fields — mailing address (for thank-yous) and an optional per-event transport/carpool opt-in — so seating, name cards, shuttle manifests, and the thank-you list all become <em>views</em> of rows you already have, with no second outreach to 200 people.</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 820 250" role="img" aria-label="One RSVP submission captured once fans out into six downstream artifacts: caterer counts, venue headcounts, seating, name cards, transport manifests, and the thank-you list.">
+          <rect class="svg-box-wine" x="20" y="92" width="190" height="66" rx="6"/>
+          <text class="svg-t-strong" x="115" y="120" text-anchor="middle" font-size="16">One RSVP</text>
+          <text class="svg-t" x="115" y="140" text-anchor="middle" font-size="13">captured once</text>
+          <!-- fan out -->
+          <path class="svg-arrow" d="M210,110 L330,38"/>
+          <path class="svg-arrow" d="M210,116 L330,90"/>
+          <path class="svg-arrow" d="M210,124 L330,142"/>
+          <path class="svg-arrow" d="M210,132 L330,194"/>
+          <path class="svg-arrow" d="M210,140 L330,246" transform="translate(0,-14)"/>
+          <g font-size="14">
+            <rect class="svg-box-terr" x="330" y="16" width="210" height="40" rx="5"/>
+            <text class="svg-t" x="435" y="41" text-anchor="middle">Caterer counts (by severity)</text>
+            <rect class="svg-box-blue" x="330" y="70" width="210" height="40" rx="5"/>
+            <text class="svg-t" x="435" y="95" text-anchor="middle">Per-event venue headcounts</text>
+            <rect class="svg-box" x="330" y="124" width="210" height="40" rx="5"/>
+            <text class="svg-t" x="435" y="149" text-anchor="middle">Seating &amp; name cards</text>
+            <rect class="svg-box" x="330" y="178" width="210" height="40" rx="5"/>
+            <text class="svg-t" x="435" y="203" text-anchor="middle">Transport / carpool manifest</text>
+            <rect class="svg-box-terr" x="560" y="124" width="230" height="40" rx="5"/>
+            <text class="svg-t" x="675" y="149" text-anchor="middle">Thank-you list (mailing addr.)</text>
+          </g>
+          <path class="svg-arrow" d="M540,144 L560,144"/>
+        </svg>
+        <figcaption>Structure-at-capture is the leverage: one decision at entry pays off at every downstream venue handoff and day-of artifact.</figcaption>
+      </figure>
+      <div class="field">
+        <span class="label">Basis</span>
+        <p><span class="basis-tag">reasoned:</span> free text forces a human to read and categorize every entry before any caterer can use it; a tag is summed by rollup with zero parsing — structure-at-capture is strictly cheaper than parse-at-export, and adding a field <em>during</em> the existing flow is nearly free while back-filling it later means re-contacting everyone. <span class="basis-tag">external:</span> professional kitchens legally distinguish allergy (cross-contamination protocol) from preference; the per-event dietary data feeds four separate caterers who need counts, not paragraphs.</p>
+      </div>
+      <div class="field">
+        <span class="label">Rationale</span>
+        <p>The admin analytics dashboard — the one thing the spec says is worth building custom at all — gets richer for free with every structured attribute hung off the same relations. And reframing the RSVP from "a form" to "the weekend's data spine" is the highest-leverage decision here: the fields you skip capturing now are the ones that are expensive to reverse.</p>
+      </div>
+      <div class="field">
+        <span class="label">Downsides</span>
+        <p>More fields is more friction — the transport/address asks must be clearly optional and skippable so they don't bloat the happy path. Severity tagging needs careful, non-alarming copy. Fixed dietary categories risk missing an edge case, so the "other→note" escape is mandatory.</p>
+      </div>
+    </article>
+
+    <!-- IDEA 5 -->
+    <article class="idea" id="idea5">
+      <div class="idea-head">
+        <span class="idea-id">5</span>
+        <h3>Song requests become a living shared playlist — the give-back moment</h3>
+      </div>
+      <div class="badges">
+        <span class="badge axis">Axis C · Questions &amp; personalization</span>
+        <span class="badge basis">Basis: external + reasoned</span>
+        <span class="badge conf">Confidence 75%</span>
+        <span class="badge cx">Complexity Medium</span>
+      </div>
+      <div class="field">
+        <span class="label">Description</span>
+        <p>Turn the spec's free-text "song request" into a collaborative Spotify playlist that guests contribute to and can watch grow ("you're song #47 on the wedding playlist — have a listen"). The DJ inherits a ready, de-duped, click-to-play list with no transcription step, and the confirmation screen gains a genuine payoff instead of a dead "thanks, submitted." Optionally let a request carry a one-line dedication ("our song from college — for the dance floor at 11pm"), giving the couple warm micro-stories and the DJ context on <em>why</em> a song matters.</p>
+      </div>
+      <div class="field">
+        <span class="label">Basis</span>
+        <p><span class="basis-tag">external:</span> Spotify collaborative playlists let guests add tracks directly so the DJ gets a ready list with no transcription — a meaningfully better mechanic than a text field that someone has to decode (typos, wrong artist). <span class="basis-tag">reasoned:</span> a shared, visible, growing artifact converts inert form data into social proof — watching the playlist fill becomes a reason to RSVP, and the same object is consumed unchanged by the DJ on the night.</p>
+      </div>
+      <div class="field">
+        <span class="label">Rationale</span>
+        <p>This is the signature <em>delight</em> the brand wants — warm and participatory without being sappy — and it's the strongest compounding loop in the flow: each RSVP enriches a shared object, the object's growth pulls in more RSVPs, and the artifact triples as engagement bait, pre-wedding hype, and a day-of deliverable.</p>
+      </div>
+      <div class="field">
+        <span class="label">Downsides</span>
+        <p>Adds a Spotify dependency and a moderation surface (the couple needs delete control over additions). A pure-embed approach assumes guests have Spotify; keep a plain text fallback for those who don't. Lower P0 priority than ideas 1–4 — this is delight, not a headcount-critical path.</p>
+      </div>
+    </article>
+
+    <!-- IDEA 6 -->
+    <article class="idea" id="idea6">
+      <div class="idea-head">
+        <span class="idea-id">6</span>
+        <h3>The confirmation email as the whole-weekend launchpad</h3>
+      </div>
+      <div class="badges">
+        <span class="badge axis">Axis D · Confirmation &amp; follow-through</span>
+        <span class="badge basis">Basis: external + direct</span>
+        <span class="badge conf">Confidence 75%</span>
+        <span class="badge cx">Complexity Medium</span>
+      </div>
+      <div class="field">
+        <span class="label">Description</span>
+        <p>The moment a guest submits is the one time you know their <em>exact</em> itinerary. Use it: generate per-event <code>.ics</code> calendar invites for only the events they said yes to (venue addresses baked in), and bundle the hotel room-block link plus deep links to the site's <code>/stay</code> and <code>/boulder</code> pages into the confirmation email. The recap email becomes the single most useful message the guest receives — and quietly re-surfaces the wedding in their calendar as the date approaches.</p>
+      </div>
+      <div class="field">
+        <span class="label">Basis</span>
+        <p><span class="basis-tag">direct:</span> the spec already sends a per-event recap email via Resend, the site already has <code>/stay</code>, <code>/boulder</code>, and a hotel passkey URL, and attendance is captured per-event — every input exists. <span class="basis-tag">external:</span> the confirmation email is a known high-open touchpoint; tying logistics to it is where that attention pays off.</p>
+      </div>
+      <div class="field">
+        <span class="label">Rationale</span>
+        <p>Second-order load reduction: every "what time is the brewery thing / where do I stay / what's the address" question that would otherwise trickle into the hosts' inbox over three months is pre-answered, personalized, and sitting in the guest's calendar with directions. Data captured in 90 seconds of RSVP deflects months of one-off coordination.</p>
+      </div>
+      <div class="field">
+        <span class="label">Downsides</span>
+        <p>Per-event <code>.ics</code> generation and reliable email rendering across clients is fiddly to get right; calendar files must regenerate if a guest edits their RSVP (ties to idea 3). If event venues/times are still in flux (the Welcome Lunch venue is an open question), baked-in addresses can go stale.</p>
+      </div>
+    </article>
+
+    <!-- IDEA 7 -->
+    <article class="idea" id="idea7">
+      <div class="idea-head">
+        <span class="idea-id">7</span>
+        <h3>Hosts stop chasing: concierge entry, automated nudges, and a live headcount dashboard</h3>
+      </div>
+      <div class="badges">
+        <span class="badge axis">Axis E · Host / admin &amp; data</span>
+        <span class="badge basis">Basis: direct + external</span>
+        <span class="badge conf">Confidence 80%</span>
+        <span class="badge cx">Complexity Medium–High</span>
+      </div>
+      <div class="field">
+        <span class="label">Description</span>
+        <p>Three host-side moves that share one engine — the per-party token and the relational Attendance model. <strong>(a) Concierge entry:</strong> a meaningful slice of any guest list (older relatives, the phone-call crowd) will respond in person or by phone no matter how good the form is. Let the hosts enter that RSVP in admin and send the guest a one-tap "Yep, that's right" confirmation — turning a chase into a rubber-stamp and keeping the dataset the single source of truth (no shadow spreadsheet). <strong>(b) Automated nudges:</strong> as July 15 nears, the system auto-sends warm, personalized reminders <em>only</em> to parties with no response (or who opened but didn't finish), each carrying their own link — addressed by name, referencing only their unfinished events. <strong>(c) Live dashboard:</strong> replace the static "export venue CSV" with a live, read-only shareable view — response rate, per-event headcounts (adults + kids), declines, dietary rollup, songs, outstanding parties sorted by invite tier, and a capacity gauge for the restricted Welcome Lunch — that updates as RSVPs land, so the caterer gets a link that's always right instead of a snapshot that's stale on arrival.</p>
+      </div>
+      <div class="field">
+        <span class="label">Basis</span>
+        <p><span class="basis-tag">direct:</span> the spec's admin scope already lists response rate, per-event headcounts, dietary list, songs, outstanding parties, venue CSV export, and non-responder reminders — and its own rationale for the relational Attendance table is that targeted slices ("welcome-lunch invitees who haven't replied, by tier") become trivial. <span class="basis-tag">external:</span> Joy/RSVPify send deadline-keyed nudges only to non-responders; subscription-billing "dunning" and CRM funnels are the proven shape for "politely chase people who haven't completed a required action by a date."</p>
+      </div>
+      <div class="field">
+        <span class="label">Rationale</span>
+        <p>The couple's real labor in the final weeks is chasing stragglers and re-cutting spreadsheets for vendors — both fully automatable. This is where the custom build pays for itself over RSVPify: it removes the hosts from being the manual sync layer between guests and venues, and concierge entry acknowledges the real-world truth that some RSVPs happen at the dinner table, not on a website.</p>
+      </div>
+      <div class="field">
+        <span class="label">Downsides</span>
+        <p>The widest-scope survivor — it spans admin auth, an entry UI, a reminder scheduler, and a live dashboard. Worth phasing: live headcounts + concierge entry are P0-worthy; automated reminder <em>sends</em> can start as a one-click "remind these 12 parties" before going fully scheduled. Automated emails also need a careful cadence so nudges read as warm, not nagging.</p>
+      </div>
+    </article>
+  </section>
+
+  <section id="rejected">
+    <h2><span class="num">§</span>Rejection Summary</h2>
+    <p class="lead">Considered and cut — every one with a reason. All five axes retained at least one survivor, so there are no coverage gaps.</p>
+    <table>
+      <thead><tr><th class="idx">#</th><th>Idea</th><th>Reason rejected</th></tr></thead>
+      <tbody>
+        <tr><td class="idx">1</td><td>Opt-out defaults — pre-select every event as "attending," guest only removes</td><td class="rej">Inflates four <em>paid</em> per-head vendor counts on skim-and-submit, and undermines the explicit "no" the spec wants to record. The accuracy risk outweighs the tap-saving.</td></tr>
+        <tr><td class="idx">2</td><td>Public "who's coming" going-list shown to guests</td><td class="rej">Privacy + tone: the couple deliberately kept the wedding small/intimate; exposing who's attending risks hurt feelings and leaks the guest list. Social proof isn't worth it here.</td></tr>
+        <tr><td class="idx">3</td><td>Conversational / SMS text-to-RSVP with a parser backend</td><td class="rej">Brittle natural-language parsing and real scope creep beyond the static + API plan; the concierge-entry path (idea 7) covers the same long-tail need at a fraction of the cost.</td></tr>
+        <tr><td class="idx">4</td><td>Per-guest "delegate the personal questions" forwardable sub-flow</td><td class="rej">Over-engineered for a small, host-curated list — extra tokens plus claimed/unclaimed tracking for marginal gain over the party leader answering.</td></tr>
+        <tr><td class="idx">5</td><td>Co-op "ready-check" lobby board for party completeness</td><td class="rej">A re-skin of the Review step; a good summary screen already makes party completeness legible. Marginal value.</td></tr>
+        <tr><td class="idx">6</td><td>Capacity-aware slot picker for shuttles / seatings</td><td class="rej">Only applies if transport or seating is booked <em>through</em> the RSVP, which isn't in current scope. Revisit as P2 if shuttles get added.</td></tr>
+        <tr><td class="idx">7</td><td>"Maybe" three-state response (going / maybe / can't)</td><td class="rej">A "maybe" bucket muddies headcounts for four paying venues; the deadline nudge (idea 7) + soft-close (idea 3) handle travel uncertainty without an ambiguous count.</td></tr>
+        <tr><td class="idx">8</td><td>Pharmacy-style menu × allergen cross-check</td><td class="rej">The menu isn't finalized and this is over-engineered; severity-tagged dietary (kept in idea 4) is the actionable core of the same insight.</td></tr>
+        <tr><td class="idx">9</td><td>"One master flow vs lookup-then-branch" architectural reframe</td><td class="rej">Duplicates stronger ideas — event-filtering is folded into ideas 1 and 2; not a standalone improvement.</td></tr>
+        <tr><td class="idx">10</td><td>Notion-vs-Airtable data-store decision</td><td class="rej">An implementation/build decision (already an open question in the spec), not an ideation-level experience improvement.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer class="composition-signal">
+    Composed 2026-06-09 by ce-ideate · repo-grounded · source: codebase scan + <code>docs/rsvp-build-spec.md</code> + web research on wedding-RSVP UX. 48 raw candidates across 6 lenses → 7 ranked survivors, 10 cut.
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var btn = document.getElementById('themeToggle');
+    var root = document.documentElement;
+    btn.addEventListener('click', function () {
+      var dark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', dark ? 'light' : 'dark');
+      btn.textContent = dark ? '☾ Dark' : '☀ Light';
+    });
+  })();
+</script>
+</body>
+</html>
