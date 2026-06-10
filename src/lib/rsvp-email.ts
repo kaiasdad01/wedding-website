@@ -216,11 +216,20 @@ function resendFrom(explicit?: string): string {
   );
 }
 
+function resendReplyTo(explicit?: string): string {
+  return (
+    explicit ??
+    import.meta.env.RSVP_EMAIL_REPLY_TO ??
+    process.env.RSVP_EMAIL_REPLY_TO ??
+    'jillianmattco@gmail.com'
+  );
+}
+
 /** Send the confirmation via Resend. Returns {sent:false} (never throws) when
  *  the key is missing or Resend errors, so a write success isn't lost to email. */
 export async function sendConfirmationEmail(
   model: RecapModel,
-  options?: { apiKey?: string; from?: string },
+  options?: { apiKey?: string; from?: string; replyTo?: string },
 ): Promise<{ sent: boolean; reason?: string }> {
   const apiKey = resendKey(options?.apiKey);
   if (!apiKey) return { sent: false, reason: 'missing_api_key' };
@@ -237,6 +246,7 @@ export async function sendConfirmationEmail(
       body: JSON.stringify({
         from: resendFrom(options?.from),
         to: [model.email],
+        reply_to: resendReplyTo(options?.replyTo),
         subject,
         html,
         text,
