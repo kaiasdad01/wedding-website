@@ -5,9 +5,6 @@ import SkipLink from '../components/SkipLink.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import PaperTexture from '../components/PaperTexture.astro';
-
-const rsvpHref = site.rsvpUrl ?? '#';
-const rsvpReady = Boolean(site.rsvpUrl);
 ---
 <BaseLayout
   title="RSVP | Jillian & Matt"
@@ -15,187 +12,1654 @@ const rsvpReady = Boolean(site.rsvpUrl);
 >
   <SkipLink />
   <SiteHeader />
-  <main id="main" class="rsvp">
-    <header class="rsvp__intro">
-      <p class="rsvp__eyebrow">We hope you can join us</p>
-      <h1 class="rsvp__title">RSVP</h1>
-    </header>
-
-    <section class="rsvp__card" aria-labelledby="rsvp-card-title">
-      <p class="rsvp__icon" aria-hidden="true">✉</p>
-
-      <h2 class="rsvp__deadline" id="rsvp-card-title">
-        Kindly reply by {site.rsvpDeadline}
-      </h2>
-
-      <p class="rsvp__sub">
-        We'll ask which events you can join, meal preferences, and any
-        allergies.<br />
-        Takes about two minutes.
+  <main id="main" class="rsvp-shell">
+    <!-- Step 1 — Lookup (the prototyped screen) -->
+    <section class="rsvp-card" id="rsvp-lookup-card" aria-labelledby="rsvp-title">
+      <div class="rsvp-card__mark" aria-hidden="true">J&amp;M</div>
+      <p class="rsvp-card__eyebrow">You're invited</p>
+      <h1 class="rsvp-card__title" id="rsvp-title">Find my invitation</h1>
+      <p class="rsvp-card__intro">
+        Enter the name printed on your invitation and we'll find your party.
       </p>
 
-      <a
-        class:list={['rsvp__btn', !rsvpReady && 'rsvp__btn--disabled']}
-        href={rsvpHref}
-        target={rsvpReady ? '_blank' : undefined}
-        rel={rsvpReady ? 'noopener noreferrer' : undefined}
-        aria-disabled={!rsvpReady}
-      >
-        {rsvpReady ? 'Reply to our invitation' : 'RSVP opens soon'}
-      </a>
-
-      {rsvpReady && (
-        <p class="rsvp__btn-note">opens RSVPify in a new tab ↗</p>
-      )}
-
-      {rsvpReady && (
-        <div class="rsvp__edit">
-          <p class="rsvp__edit-eyebrow">Need to update an existing reply?</p>
-          <a class="rsvp__edit-link" href={rsvpHref} target="_blank" rel="noopener noreferrer">
-            Edit your RSVP <span aria-hidden="true">→</span>
-          </a>
+      <form class="lookup-form" id="rsvp-lookup-form" novalidate>
+        <label class="lookup-form__label" for="rsvp-name">
+          First and last name
+        </label>
+        <div class="lookup-form__row">
+          <input
+            class="lookup-form__input"
+            id="rsvp-name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            placeholder="Christopher Dwyer"
+            aria-describedby="lookup-help lookup-status"
+            required
+          />
+          <button class="lookup-form__button" type="submit">
+            Search
+          </button>
         </div>
-      )}
+        <p class="lookup-form__help" id="lookup-help">
+          Try a nickname if that's what we call you.
+        </p>
+      </form>
+
+      <div
+        class="lookup-result"
+        id="lookup-result"
+        aria-live="polite"
+        aria-atomic="true"
+        data-host-email={site.email}
+      >
+        <p class="lookup-result__idle" id="lookup-status">
+          We'll only show details for the invitation you confirm.
+        </p>
+      </div>
+    </section>
+
+    <!-- Steps 2–5 — Wizard (mounted client-side after a party is confirmed) -->
+    <section
+      class="rsvp-card rsvp-wizard"
+      id="rsvp-wizard"
+      aria-labelledby="wizard-step-title"
+      hidden
+    >
+      <div class="rsvp-card__mark" aria-hidden="true">J&amp;M</div>
+      <p class="wizard__progress" id="wizard-progress"></p>
+      <h2 class="wizard__title" id="wizard-step-title" tabindex="-1"></h2>
+      <div class="wizard__body" id="wizard-body"></div>
     </section>
   </main>
   <SiteFooter />
   <PaperTexture />
 </BaseLayout>
 
+<script>
+  import {
+    buildReview,
+    canAdvance,
+    createInitialState,
+    DIETARY_TAGS,
+    FIRST_STEP,
+    getAttendance,
+    isEventStepComplete,
+    LAST_STEP,
+    MAX_SONG_REQUESTS,
+    reconcileState,
+    setAttendance,
+    setChildCount,
+    STEP_TITLES,
+    stepPosition,
+    TOTAL_STEPS,
+    unansweredPairs,
+    type GuestDietary,
+    type WizardParty,
+    type WizardState,
+  } from '../lib/rsvp-wizard';
+
+  type LookupResponse =
+    | { ok: true; status: 'found'; party: WizardParty & { submitted?: boolean } }
+    | { ok: true; status: 'multiple'; parties: Array<WizardParty & { submitted?: boolean }> }
+    | { ok: true; status: 'not_found'; suggestions: WizardParty[] }
+    | { ok: false; message: string };
+
+  const STORAGE_KEY = 'rsvp:wizard:v1';
+
+  const lookupCard = document.getElementById('rsvp-lookup-card') as HTMLElement | null;
+  const form = document.getElementById('rsvp-lookup-form') as HTMLFormElement | null;
+  const input = document.getElementById('rsvp-name') as HTMLInputElement | null;
+  const result = document.getElementById('lookup-result') as HTMLDivElement | null;
+  const button = form?.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+  const wizard = document.getElementById('rsvp-wizard') as HTMLElement | null;
+  const wizardBody = document.getElementById('wizard-body') as HTMLElement | null;
+  const wizardTitle = document.getElementById('wizard-step-title') as HTMLElement | null;
+  const wizardProgress = document.getElementById('wizard-progress') as HTMLElement | null;
+  const hostEmail = result?.dataset.hostEmail ?? 'jillianmattco@gmail.com';
+
+  let party: WizardParty | null = null;
+  let state: WizardState | null = null;
+  let lastParties: WizardParty[] = [];
+  let submitted = false;
+
+  function escapeHtml(value: string): string {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function eventMeta(event: WizardParty['invitedEvents'][number]): string {
+    return [event.day, event.time, event.venue].filter(Boolean).map(escapeHtml).join(' · ');
+  }
+
+  // ---- Persistence -------------------------------------------------------
+
+  function persist(): void {
+    if (!party || !state) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ party, state, submitted }));
+    } catch {
+      /* private mode / quota — wizard still works in-memory */
+    }
+  }
+
+  function clearPersisted(): void {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  function restore(): boolean {
+    let raw: string | null = null;
+    try {
+      raw = window.localStorage.getItem(STORAGE_KEY);
+    } catch {
+      return false;
+    }
+    if (!raw) return false;
+
+    try {
+      const parsed = JSON.parse(raw) as {
+        party?: WizardParty;
+        state?: WizardState;
+        submitted?: boolean;
+      };
+      if (!parsed.party || !parsed.state) return false;
+      party = parsed.party;
+      state = reconcileState(parsed.state, parsed.party);
+      submitted = Boolean(parsed.submitted);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  // ---- Lookup (Step 1) ---------------------------------------------------
+
+  function contactMarkup(name: string): string {
+    const subject = encodeURIComponent(`RSVP lookup help for ${name || 'my invitation'}`);
+    return `
+      <p class="lookup-result__escape">
+        Still can't find it?
+        <a href="mailto:${hostEmail}?subject=${subject}">Email Jillian and Matt</a>
+        and we'll help.
+      </p>
+    `;
+  }
+
+  function partyPreview(p: WizardParty, heading: string, index: number): string {
+    const guests = p.guests
+      .map((guest) => `<li>${escapeHtml(guest.fullName)}</li>`)
+      .join('');
+    return `
+      <article class="lookup-party">
+        <p class="lookup-party__eyebrow">${escapeHtml(heading)}</p>
+        <h2 class="lookup-party__title">${escapeHtml(p.displayName)}</h2>
+        <ul class="lookup-party__people">${guests}</ul>
+        <button class="wizard-btn wizard-btn--solid lookup-party__select" data-action="select-party" data-index="${index}">
+          This is us — continue
+        </button>
+      </article>
+    `;
+  }
+
+  function setResult(html: string): void {
+    if (!result) return;
+    result.innerHTML = html;
+    result.classList.remove('lookup-result--loading');
+  }
+
+  function setLoading(): void {
+    if (!result || !button) return;
+    result.classList.add('lookup-result--loading');
+    result.innerHTML = '<p class="lookup-result__idle">Looking for your invitation...</p>';
+    button.disabled = true;
+    button.textContent = 'Searching';
+  }
+
+  function clearLoading(): void {
+    if (!button || !result) return;
+    result.classList.remove('lookup-result--loading');
+    button.disabled = false;
+    button.textContent = 'Search';
+  }
+
+  function renderLookup(data: LookupResponse, name: string): void {
+    lastParties = [];
+
+    if (!data.ok) {
+      setResult(`
+        <div class="lookup-result__panel lookup-result__panel--error">
+          <p>${escapeHtml(data.message)}</p>
+          ${contactMarkup(name)}
+        </div>
+      `);
+      return;
+    }
+
+    if (data.status === 'found') {
+      enterWizard(data.party);
+      return;
+    }
+
+    if (data.status === 'multiple') {
+      lastParties = data.parties;
+      setResult(`
+        <div class="lookup-result__panel">
+          <p class="lookup-result__heading">We found a few possible invitations.</p>
+          ${data.parties.map((p, i) => partyPreview(p, 'Possible match', i)).join('')}
+          ${contactMarkup(name)}
+        </div>
+      `);
+      return;
+    }
+
+    lastParties = data.suggestions;
+    const suggestions = data.suggestions.length
+      ? `
+        <p class="lookup-result__heading">No exact match yet. Did you mean one of these?</p>
+        ${data.suggestions.map((p, i) => partyPreview(p, 'Possible match', i)).join('')}
+      `
+      : '<p class="lookup-result__heading">We could not find that name.</p>';
+
+    setResult(`
+      <div class="lookup-result__panel lookup-result__panel--error">
+        ${suggestions}
+        <p>Try the name exactly as it appears on your invitation, or try a nickname.</p>
+        ${contactMarkup(name)}
+      </div>
+    `);
+  }
+
+  // ---- Wizard shell ------------------------------------------------------
+
+  function enterWizard(p: WizardParty): void {
+    party = p;
+    state = createInitialState(p);
+    submitted = false;
+    persist();
+    showWizard(true);
+    render();
+  }
+
+  function showWizard(show: boolean): void {
+    if (!wizard || !lookupCard) return;
+    wizard.hidden = !show;
+    lookupCard.hidden = show;
+  }
+
+  function exitToLookup(): void {
+    clearPersisted();
+    party = null;
+    state = null;
+    submitted = false;
+    showWizard(false);
+    if (result) {
+      result.innerHTML =
+        '<p class="lookup-result__idle">We\'ll only show details for the invitation you confirm.</p>';
+    }
+    input?.focus();
+  }
+
+  function render(): void {
+    if (!party || !state || !wizardBody || !wizardTitle || !wizardProgress) return;
+
+    if (submitted) {
+      renderConfirmation();
+      return;
+    }
+
+    const title = STEP_TITLES[state.step] ?? '';
+    wizardProgress.textContent = `Step ${stepPosition(state.step)} of ${TOTAL_STEPS}`;
+    wizardTitle.textContent = title;
+
+    if (state.step === 2) wizardBody.innerHTML = renderConfirm();
+    else if (state.step === 3) wizardBody.innerHTML = renderEvents();
+    else if (state.step === 4) wizardBody.innerHTML = renderQuestions();
+    else wizardBody.innerHTML = renderReview();
+
+    // Move focus to the step heading (no auto-advance; explicit per-step focus).
+    wizardTitle.focus();
+  }
+
+  function navMarkup(options: {
+    back?: { action: string; label: string };
+    next?: { action: string; label: string; disabled?: boolean };
+  }): string {
+    const back = options.back
+      ? `<button type="button" class="wizard-btn" data-action="${options.back.action}">${escapeHtml(options.back.label)}</button>`
+      : '<span></span>';
+    const next = options.next
+      ? `<button type="button" class="wizard-btn wizard-btn--solid" data-action="${options.next.action}"${
+          options.next.disabled ? ' disabled aria-disabled="true"' : ''
+        }>${escapeHtml(options.next.label)}</button>`
+      : '';
+    return `<div class="wizard__nav">${back}${next}</div>`;
+  }
+
+  // ---- Step 2 — Confirm party -------------------------------------------
+
+  function renderConfirm(): string {
+    if (!party) return '';
+    const guests = party.guests
+      .map((guest) => `<li>${escapeHtml(guest.fullName)}</li>`)
+      .join('');
+    return `
+      <p class="wizard__lead">We found your invitation. Here's who's in your party:</p>
+      <ul class="wizard-party__people wizard-party__people--lg">${guests}</ul>
+      <p class="wizard__aside">
+        RSVPing for the wrong group?
+        <button type="button" class="linklike" data-action="search-again">Search again</button>
+      </p>
+      ${navMarkup({ next: { action: 'next', label: 'This is us — continue' } })}
+    `;
+  }
+
+  // ---- Step 3 — Events ---------------------------------------------------
+
+  function renderEvents(): string {
+    if (!party || !state) return '';
+
+    const blocks = party.invitedEvents
+      .slice()
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((event) => {
+        const guests = party!.guests
+          .map((guest) => {
+            const value = getAttendance(state!, event.id, guest.id);
+            const yes = value === true ? ' checked' : '';
+            const no = value === false ? ' checked' : '';
+            const groupName = `att-${event.id}-${guest.id}`;
+            return `
+              <div class="guest-row" role="group" aria-label="${escapeHtml(guest.fullName)}">
+                <span class="guest-row__name">${escapeHtml(guest.fullName)}</span>
+                <div class="seg" role="radiogroup" aria-label="${escapeHtml(guest.fullName)} — ${escapeHtml(event.name)}">
+                  <label class="seg__opt">
+                    <input type="radio" name="${groupName}" value="yes"
+                      data-action="attend" data-event="${escapeHtml(event.id)}" data-guest="${escapeHtml(guest.id)}"${yes}>
+                    <span>Attending</span>
+                  </label>
+                  <label class="seg__opt seg__opt--no">
+                    <input type="radio" name="${groupName}" value="no"
+                      data-action="attend" data-event="${escapeHtml(event.id)}" data-guest="${escapeHtml(guest.id)}"${no}>
+                    <span>Can't make it</span>
+                  </label>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        let extra = '';
+        if (event.allowsChildren) {
+          const count = state!.childCounts[event.id] ?? 0;
+          extra = `
+            <div class="child-add">
+              <span id="child-label-${escapeHtml(event.id)}" class="child-add__label">Children joining us?</span>
+              <div class="stepper" role="group" aria-labelledby="child-label-${escapeHtml(event.id)}">
+                <button type="button" class="stepper__btn" data-action="child-dec" data-event="${escapeHtml(event.id)}" aria-label="One fewer child">–</button>
+                <output class="stepper__count" data-child-count="${escapeHtml(event.id)}" aria-live="polite">${count}</output>
+                <button type="button" class="stepper__btn" data-action="child-inc" data-event="${escapeHtml(event.id)}" aria-label="One more child">+</button>
+              </div>
+            </div>
+          `;
+        } else {
+          extra = '<p class="event__note">The reception is an adults-only celebration.</p>';
+        }
+
+        return `
+          <fieldset class="event">
+            <legend class="event__legend">
+              <span class="event__name">${escapeHtml(event.name)}</span>
+              <span class="event__meta">${eventMeta(event)}</span>
+            </legend>
+            <div class="event__guests">${guests}</div>
+            ${extra}
+          </fieldset>
+        `;
+      })
+      .join('');
+
+    const complete = isEventStepComplete(state, party);
+    const remaining = unansweredPairs(state, party).length;
+    const hint = complete
+      ? ''
+      : `<p class="wizard__hint" id="events-hint" role="status">${remaining} ${
+          remaining === 1 ? 'answer' : 'answers'
+        } still needed — a yes or no for each person.</p>`;
+
+    return `
+      <p class="wizard__lead">Let us know who's joining for each moment. Everyone can answer separately.</p>
+      ${blocks}
+      ${hint}
+      ${navMarkup({
+        back: { action: 'back', label: 'Back' },
+        next: { action: 'next', label: 'Continue', disabled: !complete },
+      })}
+    `;
+  }
+
+  // ---- Step 4 — Questions ------------------------------------------------
+
+  function renderQuestions(): string {
+    if (!party || !state) return '';
+
+    const diet = party.guests
+      .map((guest) => {
+        const d: GuestDietary = state!.dietary[guest.id] ?? { tags: [], severity: 'none', note: '' };
+        const chips = DIETARY_TAGS.map((tag) => {
+          const checked = d.tags.includes(tag.id) ? ' checked' : '';
+          return `
+            <label class="chip">
+              <input type="checkbox" value="${tag.id}"
+                data-action="diet-tag" data-guest="${escapeHtml(guest.id)}"${checked}>
+              <span>${escapeHtml(tag.label)}</span>
+            </label>
+          `;
+        }).join('');
+
+        const sev = (value: string) => (d.severity === value ? ' selected' : '');
+
+        return `
+          <fieldset class="diet">
+            <legend class="diet__legend">${escapeHtml(guest.fullName)}</legend>
+            <div class="diet__chips">${chips}</div>
+            <div class="diet__detail">
+              <label class="field">
+                <span class="field__label">How serious?</span>
+                <select data-action="diet-severity" data-guest="${escapeHtml(guest.id)}">
+                  <option value="none"${sev('none')}>No restriction / preference only</option>
+                  <option value="preference"${sev('preference')}>Preference</option>
+                  <option value="allergy"${sev('allergy')}>Allergy</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field__label">Notes for the kitchen</span>
+                <input type="text" value="${escapeHtml(d.note)}"
+                  data-action="diet-note" data-guest="${escapeHtml(guest.id)}"
+                  placeholder="e.g. severe shellfish allergy">
+              </label>
+            </div>
+          </fieldset>
+        `;
+      })
+      .join('');
+
+    const songs = Array.from({ length: MAX_SONG_REQUESTS }, (_, i) => {
+      const value = state!.songRequests[i] ?? '';
+      return `
+        <input type="text" class="song-input" value="${escapeHtml(value)}"
+          data-action="song" data-index="${i}"
+          aria-label="Song request ${i + 1}" placeholder="Song — Artist">
+      `;
+    }).join('');
+
+    return `
+      <p class="wizard__lead">All optional — skip anything that doesn't apply.</p>
+
+      <h3 class="wizard__subhead">Dietary needs</h3>
+      ${diet}
+
+      <fieldset class="songs">
+        <legend class="diet__legend">Song requests</legend>
+        <p class="field__label">What has to make the playlist? (up to two)</p>
+        <div class="songs__inputs">${songs}</div>
+      </fieldset>
+
+      <label class="field note-field">
+        <span class="field__label">Anything else for Jillian &amp; Matt?</span>
+        <textarea data-action="note" rows="3" placeholder="Notes, well-wishes, logistics...">${escapeHtml(
+          state.note,
+        )}</textarea>
+      </label>
+
+      ${navMarkup({
+        back: { action: 'back', label: 'Back' },
+        next: { action: 'next', label: 'Review' },
+      })}
+    `;
+  }
+
+  // ---- Step 5 — Review ---------------------------------------------------
+
+  function renderReview(): string {
+    if (!party || !state) return '';
+    const review = buildReview(state, party);
+
+    const byEvent = review.byEvent
+      .map((entry) => {
+        const attending = entry.attending.length
+          ? `<p class="review-line"><span class="review-line__k">Joining</span> ${entry.attending
+              .map((g) => escapeHtml(g.fullName))
+              .join(', ')}${entry.childCount > 0 ? ` <em>+ ${entry.childCount} child${entry.childCount === 1 ? '' : 'ren'}</em>` : ''}</p>`
+          : `<p class="review-line review-line--muted">No one from your party</p>`;
+        const declined = entry.declined.length
+          ? `<p class="review-line review-line--muted"><span class="review-line__k">Can't make it</span> ${entry.declined
+              .map((g) => escapeHtml(g.fullName))
+              .join(', ')}</p>`
+          : '';
+        return `
+          <div class="review-event">
+            <p class="review-event__name">${escapeHtml(entry.event.name)} <span>${eventMeta(entry.event)}</span></p>
+            ${attending}
+            ${declined}
+          </div>
+        `;
+      })
+      .join('');
+
+    const byGuest = review.byGuest
+      .map((entry) => {
+        const going = entry.events.filter((e) => e.attending).map((e) => escapeHtml(e.event.name));
+        const summary = going.length ? going.join(', ') : 'Not attending';
+        const diet = entry.dietary.tags.length || entry.dietary.note.trim()
+          ? `<span class="review-guest__diet">${[
+              entry.dietary.tags
+                .map((tag) => escapeHtml(DIETARY_TAGS.find((t) => t.id === tag)?.label ?? tag))
+                .join(', '),
+              entry.dietary.severity === 'allergy' ? 'allergy' : '',
+              escapeHtml(entry.dietary.note.trim()),
+            ]
+              .filter(Boolean)
+              .join(' · ')}</span>`
+          : '';
+        return `
+          <p class="review-guest">
+            <span class="review-guest__name">${escapeHtml(entry.guest.fullName)}</span>
+            <span class="review-guest__events">${summary}</span>
+            ${diet}
+          </p>
+        `;
+      })
+      .join('');
+
+    const songs = review.songRequests.length
+      ? `<p class="review-line"><span class="review-line__k">Songs</span> ${review.songRequests
+          .map((s) => escapeHtml(s))
+          .join(' · ')}</p>`
+      : '';
+    const note = review.note
+      ? `<p class="review-line"><span class="review-line__k">Note</span> ${escapeHtml(review.note)}</p>`
+      : '';
+
+    const declineBanner = review.declineAll
+      ? `<p class="wizard__hint wizard__hint--soft">We're so sorry you can't join — thank you for letting us know. We'll miss you!</p>`
+      : '';
+
+    const emailValid = canAdvance(state, party, 5);
+
+    return `
+      <p class="wizard__lead">Here's everything — edit anything before you send.</p>
+      ${declineBanner}
+
+      <div class="review-block">
+        <div class="review-block__head">
+          <h3 class="wizard__subhead">By event</h3>
+          <button type="button" class="linklike" data-action="goto" data-step="3">Edit</button>
+        </div>
+        ${byEvent}
+      </div>
+
+      <div class="review-block">
+        <div class="review-block__head">
+          <h3 class="wizard__subhead">By guest</h3>
+          <button type="button" class="linklike" data-action="goto" data-step="3">Edit</button>
+        </div>
+        ${byGuest}
+      </div>
+
+      <div class="review-block">
+        <div class="review-block__head">
+          <h3 class="wizard__subhead">Details</h3>
+          <button type="button" class="linklike" data-action="goto" data-step="4">Edit</button>
+        </div>
+        ${songs || note ? `${songs}${note}` : '<p class="review-line review-line--muted">No extra notes</p>'}
+      </div>
+
+      <label class="field email-field">
+        <span class="field__label">Email for your confirmation <span aria-hidden="true">*</span></span>
+        <input type="email" inputmode="email" autocomplete="email" required
+          value="${escapeHtml(state.email)}" data-action="email"
+          aria-describedby="email-hint" placeholder="you@example.com">
+        <span class="field__hint" id="email-hint">We'll send your RSVP recap and any updates here.</span>
+      </label>
+
+      ${navMarkup({
+        back: { action: 'back', label: 'Back' },
+        next: { action: 'submit', label: 'Send our RSVP', disabled: !emailValid },
+      })}
+    `;
+  }
+
+  // ---- Confirmation (Slice 3: captured locally; send wired in Slice 4) ---
+
+  function renderConfirmation(): void {
+    if (!wizardBody || !wizardTitle || !wizardProgress || !state) return;
+    wizardProgress.textContent = '';
+    wizardTitle.textContent = 'Thank you!';
+    const email = escapeHtml(state.email);
+    wizardBody.innerHTML = `
+      <p class="wizard__lead">Your RSVP is saved. We can't wait to celebrate with you.</p>
+      <p class="wizard__aside">A confirmation will be sent to <strong>${email}</strong>.</p>
+      <p class="wizard__nav">
+        <button type="button" class="wizard-btn" data-action="edit-again">Edit our RSVP</button>
+      </p>
+    `;
+    wizardTitle.focus();
+  }
+
+  // ---- Validation refresh without re-render ------------------------------
+
+  function refreshNavState(): void {
+    if (!party || !state || !wizardBody) return;
+
+    if (state.step === 3) {
+      const complete = isEventStepComplete(state, party);
+      const next = wizardBody.querySelector('[data-action="next"]') as HTMLButtonElement | null;
+      if (next) {
+        next.disabled = !complete;
+        next.setAttribute('aria-disabled', String(!complete));
+      }
+      const hint = wizardBody.querySelector('#events-hint') as HTMLElement | null;
+      if (hint) {
+        const remaining = unansweredPairs(state, party).length;
+        hint.textContent = `${remaining} ${
+          remaining === 1 ? 'answer' : 'answers'
+        } still needed — a yes or no for each person.`;
+        hint.hidden = complete;
+      }
+    }
+
+    if (state.step === 5) {
+      const valid = canAdvance(state, party, 5);
+      const submit = wizardBody.querySelector('[data-action="submit"]') as HTMLButtonElement | null;
+      if (submit) {
+        submit.disabled = !valid;
+        submit.setAttribute('aria-disabled', String(!valid));
+      }
+    }
+  }
+
+  // ---- Submit seam (Slice 4 replaces the body with POST /api/rsvp/submit) -
+
+  function submitRsvp(): void {
+    if (!party || !state) return;
+    if (!canAdvance(state, party, 5)) {
+      refreshNavState();
+      return;
+    }
+    submitted = true;
+    persist();
+    render();
+  }
+
+  // ---- Event wiring ------------------------------------------------------
+
+  function clickTarget(target: HTMLElement): HTMLElement | null {
+    return target.closest('[data-action]') as HTMLElement | null;
+  }
+
+  function onWizardClick(event: MouseEvent): void {
+    if (!state || !party) return;
+    const el = clickTarget(event.target as HTMLElement);
+    if (!el) return;
+    const action = el.dataset.action;
+
+    switch (action) {
+      case 'next':
+        if (canAdvance(state, party, state.step)) {
+          state.step = Math.min(LAST_STEP, state.step + 1);
+          persist();
+          render();
+        } else {
+          refreshNavState();
+        }
+        break;
+      case 'back':
+        state.step = Math.max(FIRST_STEP, state.step - 1);
+        persist();
+        render();
+        break;
+      case 'goto': {
+        const target = Number(el.dataset.step);
+        if (Number.isFinite(target)) {
+          state.step = Math.min(LAST_STEP, Math.max(FIRST_STEP, target));
+          persist();
+          render();
+        }
+        break;
+      }
+      case 'submit':
+        submitRsvp();
+        break;
+      case 'search-again':
+        exitToLookup();
+        break;
+      case 'edit-again':
+        submitted = false;
+        state.step = LAST_STEP;
+        persist();
+        render();
+        break;
+      case 'child-inc':
+      case 'child-dec': {
+        const eventId = el.dataset.event ?? '';
+        const current = state.childCounts[eventId] ?? 0;
+        setChildCount(state, eventId, current + (action === 'child-inc' ? 1 : -1));
+        const out = wizardBody?.querySelector(`[data-child-count="${eventId}"]`);
+        if (out) out.textContent = String(state.childCounts[eventId] ?? 0);
+        persist();
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  function onWizardChange(event: Event): void {
+    if (!state) return;
+    const el = event.target as HTMLElement;
+    const action = (el as HTMLInputElement).dataset?.action ?? el.closest('[data-action]')?.getAttribute('data-action');
+
+    if (action === 'attend') {
+      const node = el as HTMLInputElement;
+      setAttendance(state, node.dataset.event ?? '', node.dataset.guest ?? '', node.value === 'yes');
+      persist();
+      refreshNavState();
+    } else if (action === 'diet-tag') {
+      const node = el as HTMLInputElement;
+      const guestId = node.dataset.guest ?? '';
+      const entry = state.dietary[guestId];
+      if (entry) {
+        const set = new Set(entry.tags);
+        if (node.checked) set.add(node.value);
+        else set.delete(node.value);
+        entry.tags = Array.from(set);
+        persist();
+      }
+    } else if (action === 'diet-severity') {
+      const node = el as HTMLSelectElement;
+      const entry = state.dietary[node.dataset.guest ?? ''];
+      if (entry) {
+        entry.severity = node.value as GuestDietary['severity'];
+        persist();
+      }
+    }
+  }
+
+  function onWizardInput(event: Event): void {
+    if (!state) return;
+    const el = event.target as HTMLInputElement | HTMLTextAreaElement;
+    const action = el.dataset?.action;
+
+    if (action === 'diet-note') {
+      const entry = state.dietary[el.dataset.guest ?? ''];
+      if (entry) entry.note = el.value;
+      persist();
+    } else if (action === 'song') {
+      const index = Number(el.dataset.index);
+      if (Number.isFinite(index)) {
+        state.songRequests[index] = el.value;
+        persist();
+      }
+    } else if (action === 'note') {
+      state.note = el.value;
+      persist();
+    } else if (action === 'email') {
+      state.email = el.value;
+      persist();
+      refreshNavState();
+    }
+  }
+
+  // ---- Init --------------------------------------------------------------
+
+  if (wizard) {
+    wizard.addEventListener('click', onWizardClick);
+    wizard.addEventListener('change', onWizardChange);
+    wizard.addEventListener('input', onWizardInput);
+  }
+
+  if (result) {
+    result.addEventListener('click', (event) => {
+      const el = (event.target as HTMLElement).closest('[data-action="select-party"]') as HTMLElement | null;
+      if (!el) return;
+      const index = Number(el.dataset.index);
+      const chosen = lastParties[index];
+      if (chosen) enterWizard(chosen);
+    });
+  }
+
+  if (form && input && result && button) {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const name = input.value.trim();
+
+      if (!name) {
+        input.setAttribute('aria-invalid', 'true');
+        setResult(`
+          <div class="lookup-result__panel lookup-result__panel--error">
+            <p>Enter the name on your invitation.</p>
+          </div>
+        `);
+        input.focus();
+        return;
+      }
+
+      input.removeAttribute('aria-invalid');
+      setLoading();
+
+      try {
+        const response = await fetch(`/api/rsvp/lookup?q=${encodeURIComponent(name)}`, {
+          headers: { Accept: 'application/json' },
+        });
+        const data = (await response.json()) as LookupResponse;
+        renderLookup(data, name);
+      } catch {
+        setResult(`
+          <div class="lookup-result__panel lookup-result__panel--error">
+            <p>RSVP lookup is unavailable. Please try again soon.</p>
+            ${contactMarkup(name)}
+          </div>
+        `);
+      } finally {
+        clearLoading();
+      }
+    });
+
+    input.addEventListener('input', () => {
+      input.removeAttribute('aria-invalid');
+    });
+  }
+
+  // Resume an in-progress wizard across refresh / back-button.
+  if (restore()) {
+    showWizard(true);
+    render();
+  }
+</script>
+
 <style>
-  .rsvp {
-    padding: var(--space-lg) var(--space-sm) var(--space-lg);
+  .rsvp-shell {
+    min-height: 72vh;
+    padding: var(--space-lg) var(--space-sm);
+    display: grid;
+    place-items: start center;
   }
 
-  .rsvp__intro {
-    text-align: center;
-    max-width: 720px;
-    margin: 0 auto var(--space-md);
-  }
-
-  .rsvp__eyebrow {
-    font-family: var(--font-body);
-    font-style: italic;
-    color: var(--sage);
-    font-size: clamp(0.85rem, 1vw, 0.95rem);
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    margin-bottom: var(--space-xs);
-  }
-
-  .rsvp__title {
-    font-family: var(--font-display);
-    font-weight: normal;
-    color: var(--wine);
-    font-size: clamp(2.4rem, 4vw, 3.4rem);
-    letter-spacing: 0.02em;
-    line-height: 1.1;
-    margin: 0;
-  }
-
-  .rsvp__card {
-    max-width: 640px;
-    margin: var(--space-md) auto 0;
-    padding: var(--space-lg) var(--space-md);
+  .rsvp-card {
+    width: min(100%, 720px);
+    margin: 0 auto;
+    padding: clamp(2rem, 6vw, 4rem) clamp(1.25rem, 5vw, 3.5rem);
     border: 1px solid var(--sage);
-    background: var(--cream);
+    background: color-mix(in srgb, var(--cream) 92%, white);
     text-align: center;
+    position: relative;
+    z-index: 2;
   }
 
-  .rsvp__icon {
+  .rsvp-card__mark {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto var(--space-sm);
+    border: 1px solid var(--terracotta);
+    display: grid;
+    place-items: center;
     font-family: var(--font-display);
-    color: var(--terracotta);
-    font-size: 2.6rem;
-    line-height: 1;
-    margin: 0 0 var(--space-sm);
-  }
-
-  .rsvp__deadline {
-    font-family: var(--font-display);
-    font-weight: normal;
     color: var(--wine);
-    font-size: clamp(1.4rem, 2vw, 1.7rem);
-    line-height: 1.3;
-    margin: 0 0 var(--space-sm);
+    font-size: 1.25rem;
+    letter-spacing: 0.1em;
   }
 
-  .rsvp__sub {
-    font-family: var(--font-body);
-    font-style: italic;
-    color: var(--sage);
-    font-size: clamp(1rem, 1.2vw, 1.1rem);
-    line-height: 1.6;
-    margin: 0 0 var(--space-md);
-  }
-
-  .rsvp__btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 0.9rem 2rem;
-    background: var(--wine);
-    color: var(--cream);
-    font-family: var(--font-body);
-    font-size: clamp(1rem, 1.2vw, 1.1rem);
-    letter-spacing: 0.05em;
-    text-decoration: none;
-    text-transform: uppercase;
-    border: 1px solid var(--wine);
-    transition: background 0.15s ease, color 0.15s ease;
-  }
-
-  .rsvp__btn:hover,
-  .rsvp__btn:focus-visible {
-    background: transparent;
-    color: var(--wine);
-    outline: none;
-  }
-
-  .rsvp__btn--disabled {
-    background: var(--sage);
-    border-color: var(--sage);
-    color: var(--cream);
-    pointer-events: none;
-    cursor: not-allowed;
-  }
-
-  .rsvp__btn-note {
-    margin: var(--space-xs) 0 0;
-    font-family: var(--font-body);
-    font-style: italic;
-    color: var(--sage);
-    font-size: 0.85rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-  }
-
-  .rsvp__edit {
-    margin-top: var(--space-md);
-    padding-top: var(--space-md);
-    border-top: 1px dashed var(--sage);
-  }
-
-  .rsvp__edit-eyebrow {
+  .rsvp-card__eyebrow {
     margin: 0 0 var(--space-xs);
     font-family: var(--font-body);
     font-style: italic;
     color: var(--sage);
-    font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+    font-size: clamp(1.05rem, 1.4vw, 1.2rem);
   }
 
-  .rsvp__edit-link {
+  .rsvp-card__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: normal;
+    color: var(--wine);
+    font-size: clamp(2.2rem, 6vw, 4.1rem);
+    line-height: 1.05;
+  }
+
+  .rsvp-card__intro {
+    max-width: 460px;
+    margin: var(--space-sm) auto var(--space-md);
+    color: var(--sage);
+    font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+    line-height: 1.6;
+  }
+
+  .lookup-form {
+    max-width: 560px;
+    margin: 0 auto;
+    text-align: left;
+  }
+
+  .lookup-form__label {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--wine);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .lookup-form__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-xs);
+  }
+
+  .lookup-form__input,
+  .lookup-form__button {
+    min-height: 48px;
+    border: 1px solid var(--wine);
     font-family: var(--font-body);
+    font-size: 1.08rem;
+  }
+
+  .lookup-form__input {
+    width: 100%;
+    min-width: 0;
+    padding: 0 1rem;
+    background: var(--cream);
+    color: var(--wine);
+  }
+
+  .lookup-form__input::placeholder {
+    color: var(--sage);
+    font-style: italic;
+    opacity: 1;
+  }
+
+  .lookup-form__input:focus-visible,
+  .lookup-form__button:focus-visible {
+    outline: 2px solid var(--terracotta);
+    outline-offset: 3px;
+  }
+
+  .lookup-form__input[aria-invalid="true"] {
+    border-color: var(--terracotta);
+  }
+
+  .lookup-form__button {
+    padding: 0 1.45rem;
+    background: var(--wine);
+    color: var(--cream);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .lookup-form__button:hover,
+  .lookup-form__button:focus-visible {
+    background: transparent;
+    color: var(--wine);
+  }
+
+  .lookup-form__button:disabled {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: var(--cream);
+    cursor: wait;
+  }
+
+  .lookup-form__help {
+    margin: 0.55rem 0 0;
+    color: var(--sage);
+    font-style: italic;
+    font-size: 0.98rem;
+  }
+
+  .lookup-result {
+    margin-top: var(--space-md);
+    text-align: left;
+  }
+
+  :global(.lookup-result__idle),
+  :global(.lookup-result__heading),
+  :global(.lookup-result__escape),
+  :global(.lookup-result__panel p) {
+    margin: 0;
+    color: var(--sage);
+    font-size: 1.02rem;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  :global(.lookup-result__panel) {
+    display: grid;
+    gap: var(--space-sm);
+  }
+
+  :global(.lookup-result__panel--error) {
+    padding: var(--space-sm);
+    border: 1px dashed var(--terracotta);
+    background: color-mix(in srgb, var(--terracotta) 10%, var(--cream));
+  }
+
+  :global(.lookup-result__heading) {
+    color: var(--wine);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+  }
+
+  :global(.lookup-result__escape a) {
     color: var(--wine);
     text-decoration: none;
     border-bottom: 1px solid var(--terracotta);
-    padding-bottom: 1px;
-    transition: color 0.2s ease, border-color 0.2s ease;
   }
 
-  .rsvp__edit-link:hover,
-  .rsvp__edit-link:focus-visible {
+  :global(.lookup-result__escape a:hover),
+  :global(.lookup-result__escape a:focus-visible) {
     color: var(--terracotta);
     outline: none;
+  }
+
+  :global(.lookup-party) {
+    padding: var(--space-sm);
+    border: 1px solid color-mix(in srgb, var(--sage) 70%, transparent);
+    background: color-mix(in srgb, var(--cream) 96%, white);
+    animation: lookupFade 0.22s ease both;
+  }
+
+  :global(.lookup-party__eyebrow) {
+    margin: 0 0 0.2rem;
+    color: var(--terracotta);
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  :global(.lookup-party__title) {
+    margin: 0 0 var(--space-sm);
+    color: var(--wine);
+    font-family: var(--font-display);
+    font-weight: normal;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  :global(.lookup-party__people) {
+    list-style: none;
+    margin: 0 0 var(--space-sm);
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+    text-align: center;
+    color: var(--wine);
+  }
+
+  :global(.lookup-party__select) {
+    width: 100%;
+  }
+
+  /* ---- Wizard ---------------------------------------------------------- */
+
+  .rsvp-wizard {
+    text-align: left;
+  }
+
+  .rsvp-wizard .rsvp-card__mark {
+    margin-bottom: var(--space-xs);
+  }
+
+  .wizard__progress {
+    margin: 0;
+    text-align: center;
+    color: var(--terracotta);
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .wizard__title {
+    margin: 0.2rem 0 var(--space-md);
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: normal;
+    color: var(--wine);
+    font-size: clamp(1.9rem, 5vw, 3rem);
+    line-height: 1.1;
+  }
+
+  .wizard__title:focus-visible {
+    outline: 2px solid var(--terracotta);
+    outline-offset: 6px;
+  }
+
+  .wizard__lead {
+    margin: 0 0 var(--space-md);
+    color: var(--sage);
+    font-size: 1.1rem;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  .wizard__subhead {
+    margin: 0 0 0.6rem;
+    color: var(--wine);
+    font-family: var(--font-display);
+    font-weight: normal;
+    font-size: 1.3rem;
+  }
+
+  .wizard__aside {
+    margin: var(--space-sm) 0 0;
+    color: var(--sage);
+    text-align: center;
+  }
+
+  .wizard__hint {
+    margin: var(--space-sm) 0 0;
+    padding: 0.7rem 0.9rem;
+    border: 1px dashed var(--terracotta);
+    background: color-mix(in srgb, var(--terracotta) 10%, var(--cream));
+    color: var(--wine);
+    text-align: center;
+    font-size: 1rem;
+  }
+
+  .wizard__hint--soft {
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--sage) 60%, transparent);
+    background: color-mix(in srgb, var(--sage) 12%, var(--cream));
+  }
+
+  .wizard-party__people--lg {
+    text-align: center;
+    font-size: 1.3rem;
+    font-family: var(--font-display);
+    gap: 0.5rem;
+  }
+
+  .wizard__nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-top: var(--space-lg);
+  }
+
+  .wizard-btn {
+    min-height: 48px;
+    padding: 0 1.6rem;
+    border: 1px solid var(--wine);
+    background: transparent;
+    color: var(--wine);
+    font-family: var(--font-body);
+    font-size: 1.08rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .wizard-btn--solid {
+    background: var(--wine);
+    color: var(--cream);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.95rem;
+  }
+
+  .wizard-btn:hover,
+  .wizard-btn:focus-visible {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+    color: var(--cream);
+    outline: none;
+  }
+
+  .wizard-btn:focus-visible {
+    outline: 2px solid var(--wine);
+    outline-offset: 3px;
+  }
+
+  .wizard-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    background: transparent;
+    color: var(--sage);
+    border-color: var(--sage);
+  }
+
+  .wizard-btn--solid:disabled {
+    background: color-mix(in srgb, var(--sage) 40%, var(--cream));
+    color: var(--cream);
+  }
+
+  .linklike {
+    border: none;
+    background: none;
+    padding: 0;
+    color: var(--wine);
+    font: inherit;
+    cursor: pointer;
+    border-bottom: 1px solid var(--terracotta);
+  }
+
+  .linklike:hover,
+  .linklike:focus-visible {
+    color: var(--terracotta);
+    outline: none;
+  }
+
+  /* Events step */
+  .event {
+    margin: 0 0 var(--space-md);
+    padding: var(--space-sm) var(--space-sm) 1.2rem;
+    border: 1px solid color-mix(in srgb, var(--sage) 55%, transparent);
+    background: color-mix(in srgb, var(--cream) 96%, white);
+  }
+
+  .event__legend {
+    padding: 0 0.5rem;
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .event__name {
+    font-family: var(--font-display);
+    color: var(--wine);
+    font-size: 1.25rem;
+  }
+
+  .event__meta {
+    color: var(--sage);
+    font-style: italic;
+    font-size: 0.98rem;
+  }
+
+  .event__note {
+    margin: 0.8rem 0 0;
+    color: var(--sage);
+    font-style: italic;
+  }
+
+  .event__guests {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .guest-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--sage) 25%, transparent);
+  }
+
+  .guest-row:last-child {
+    border-bottom: none;
+  }
+
+  .guest-row__name {
+    color: var(--wine);
+    font-size: 1.1rem;
+  }
+
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--sage);
+  }
+
+  .seg__opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 88px;
+    padding: 0 0.9rem;
+    cursor: pointer;
+    color: var(--sage);
+    font-size: 0.98rem;
+  }
+
+  .seg__opt + .seg__opt {
+    border-left: 1px solid var(--sage);
+  }
+
+  .seg__opt input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .seg__opt input:checked + span {
+    color: var(--cream);
+  }
+
+  .seg__opt:has(input:checked) {
+    background: var(--sage);
+  }
+
+  .seg__opt--no:has(input:checked) {
+    background: var(--terracotta);
+  }
+
+  .seg__opt:has(input:focus-visible) {
+    outline: 2px solid var(--wine);
+    outline-offset: 2px;
+  }
+
+  .child-add {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid color-mix(in srgb, var(--sage) 25%, transparent);
+  }
+
+  .child-add__label {
+    color: var(--wine);
+    font-size: 1.05rem;
+  }
+
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .stepper__btn {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--wine);
+    background: transparent;
+    color: var(--wine);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .stepper__btn:hover,
+  .stepper__btn:focus-visible {
+    background: var(--wine);
+    color: var(--cream);
+    outline: none;
+  }
+
+  .stepper__count {
+    min-width: 2ch;
+    text-align: center;
+    color: var(--wine);
+    font-size: 1.2rem;
+  }
+
+  /* Questions step */
+  .diet,
+  .songs {
+    margin: 0 0 var(--space-md);
+    padding: var(--space-sm);
+    border: 1px solid color-mix(in srgb, var(--sage) 45%, transparent);
+    background: color-mix(in srgb, var(--cream) 96%, white);
+  }
+
+  .diet__legend {
+    padding: 0 0.4rem;
+    color: var(--wine);
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+  }
+
+  .diet__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: var(--space-sm);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0 0.9rem;
+    border: 1px solid var(--sage);
+    color: var(--wine);
+    cursor: pointer;
+    font-size: 0.98rem;
+  }
+
+  .chip:has(input:checked) {
+    background: var(--sage);
+    color: var(--cream);
+  }
+
+  .chip:has(input:focus-visible) {
+    outline: 2px solid var(--wine);
+    outline-offset: 2px;
+  }
+
+  .chip input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--wine);
+  }
+
+  .diet__detail {
+    display: grid;
+    gap: var(--space-sm);
+  }
+
+  .field {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .field__label {
+    color: var(--wine);
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .field__hint {
+    color: var(--sage);
+    font-style: italic;
+    font-size: 0.95rem;
+  }
+
+  .field input,
+  .field select,
+  .field textarea,
+  .song-input {
+    min-height: 48px;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--wine);
+    background: var(--cream);
+    color: var(--wine);
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    width: 100%;
+  }
+
+  .field textarea {
+    min-height: auto;
+    resize: vertical;
+  }
+
+  .field input:focus-visible,
+  .field select:focus-visible,
+  .field textarea:focus-visible,
+  .song-input:focus-visible {
+    outline: 2px solid var(--terracotta);
+    outline-offset: 2px;
+  }
+
+  .songs__inputs {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .note-field {
+    margin-top: var(--space-sm);
+  }
+
+  /* Review step */
+  .review-block {
+    margin: 0 0 var(--space-md);
+    padding: var(--space-sm);
+    border: 1px solid color-mix(in srgb, var(--sage) 45%, transparent);
+    background: color-mix(in srgb, var(--cream) 96%, white);
+  }
+
+  .review-block__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-bottom: 0.6rem;
+  }
+
+  .review-block__head .wizard__subhead {
+    margin: 0;
+  }
+
+  .review-event {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--sage) 22%, transparent);
+  }
+
+  .review-event:last-child {
+    border-bottom: none;
+  }
+
+  .review-event__name {
+    margin: 0 0 0.25rem;
+    color: var(--wine);
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+  }
+
+  .review-event__name span {
+    display: block;
+    color: var(--sage);
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: 0.92rem;
+  }
+
+  .review-line {
+    margin: 0.15rem 0;
+    color: var(--wine);
+    line-height: 1.5;
+  }
+
+  .review-line--muted {
+    color: var(--sage);
+    font-style: italic;
+  }
+
+  .review-line__k {
+    color: var(--sage);
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-right: 0.4rem;
+  }
+
+  .review-guest {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--sage) 22%, transparent);
+    margin: 0;
+  }
+
+  .review-guest:last-child {
+    border-bottom: none;
+  }
+
+  .review-guest__name {
+    color: var(--wine);
+    font-size: 1.05rem;
+  }
+
+  .review-guest__events {
+    color: var(--sage);
+  }
+
+  .review-guest__diet {
+    color: var(--terracotta);
+    font-size: 0.92rem;
+  }
+
+  @keyframes lookupFade {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .rsvp-shell {
+      padding: var(--space-md) var(--space-sm);
+    }
+
+    .lookup-form__row {
+      grid-template-columns: 1fr;
+    }
+
+    .lookup-form__button {
+      width: 100%;
+    }
+
+    .guest-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .seg {
+      width: 100%;
+    }
+
+    .seg__opt {
+      flex: 1;
+    }
+
+    .wizard__nav {
+      flex-direction: column-reverse;
+    }
+
+    .wizard__nav .wizard-btn {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.lookup-party) {
+      animation: none;
+    }
   }
 </style>
