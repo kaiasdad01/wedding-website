@@ -48,7 +48,11 @@ function fullName(guest: RsvpGuest): string {
 }
 
 function isReceptionEvent(event: RsvpEvent): boolean {
-  return event.eventId.toLowerCase() === 'reception' || event.name.toLowerCase().includes('reception');
+  // The live event is id `wedding-reception`, name "Wedding Celebration" —
+  // match loosely so renames in Airtable don't silently flip every email
+  // to the "we'll miss you" variant.
+  const haystack = `${event.eventId} ${event.name}`.toLowerCase();
+  return /reception|celebration|ceremony/.test(haystack);
 }
 
 /** Resolve the write plan + guest list into a friendly, render-ready recap. */

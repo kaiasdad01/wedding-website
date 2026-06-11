@@ -81,6 +81,27 @@ describe('buildRecapModel', () => {
     assert.equal(model.attendingReception, false);
   });
 
+  it('recognizes the production reception (id wedding-reception, name "Wedding Celebration")', () => {
+    // Regression: the live event has no "reception" in its display name, which
+    // once made every confirmation email use the "we'll miss you" variant.
+    const prodEvents: RsvpEvent[] = [
+      { ...events[0] },
+      { ...events[1], eventId: 'wedding-reception', name: 'Wedding Celebration' },
+    ];
+    const receptionOnlyPlan: SubmissionPlan = {
+      ...plan,
+      attendanceWrites: plan.attendanceWrites.map((w) => ({
+        ...w,
+        attending: w.eventRecordId === 'recReception',
+      })),
+      childWrites: [],
+    };
+    const model = buildRecapModel({ party, guests, events: prodEvents, plan: receptionOnlyPlan, links });
+
+    assert.equal(model.attendingReception, true);
+    assert.match(renderConfirmationEmail(model).subject, /Your RSVP is in/);
+  });
+
   it('flags a full decline', () => {
     const declinePlan: SubmissionPlan = {
       ...plan,
