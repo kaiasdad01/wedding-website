@@ -10,9 +10,9 @@ export const rsvpCopy = {
   // Step 1 — find your invitation
   search: {
     title: "You're invited",
-    lede: "We're keeping things small so we can be fully present with everyone. Find your invitation below to let us know which moments you'll join.",
+    lede: "Find your invitation below to let us know which moments you'll join.",
     nameLabel: 'The name on your invitation',
-    namePlaceholder: 'e.g. Christopher Dwyer',
+    namePlaceholder: 'e.g. Kaia Dwyfilippo',
     submit: 'Find my invitation',
     submitBusy: 'Searching…',
     hint: "One person can RSVP for your whole party — try a nickname if that's what we call you.",
@@ -36,7 +36,7 @@ export const rsvpCopy = {
     notYou: 'Not you?',
     eyebrow: 'Party of {count}', // {count} = number of guests
     title: "Here's your party",
-    lede: "If this looks right, we'll walk through each event together — one at a time.",
+    lede: "If this looks right, we'll walk through each event together - one at a time.",
     back: '← Search again',
     next: "Yes, that's us →",
   },
@@ -59,7 +59,7 @@ export const rsvpCopy = {
     title: 'Anything else?',
     lede: 'All optional — it just helps us plan. Asked once for your whole party.',
     dietaryLabel: 'Dietary restrictions or allergies',
-    dietaryPlaceholder: 'e.g. Pat is vegetarian, Linda has a severe shellfish allergy',
+    dietaryPlaceholder: 'e.g. Kaia is a vegetarian',
     songsLabel: 'Songs that have to make the playlist',
     songPlaceholder: 'Artist — Title',
     noteLabel: 'A note for Jillian & Matt',
