@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import jmStamp from '../../../assets/images/jm-stamp.png';
 import {
   AirtableConfigError,
   AirtableRequestError,
@@ -49,8 +50,10 @@ function jsonResponse(body: unknown, init?: ResponseInit): Response {
 
 function buildLinks(origin: string, token: string): RecapLinks {
   const base = origin.replace(/\/$/, '');
+  const logoPath = typeof jmStamp === 'string' ? jmStamp : jmStamp.src;
   return {
     edit: `${base}/rsvp?token=${encodeURIComponent(token)}`,
+    logo: new URL(logoPath, base).href,
     stay: `${base}/stay`,
     boulder: `${base}/boulder`,
     hotel: 'https://book.passkey.com/go/DiFilippoDwyer',

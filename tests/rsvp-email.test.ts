@@ -24,6 +24,7 @@ const guests: RsvpGuest[] = [
 
 const links: RecapLinks = {
   edit: 'https://mattandjill.wedding/rsvp/edit?token=tok123',
+  logo: 'https://mattandjill.wedding/_astro/jm-stamp.test.png',
   stay: 'https://mattandjill.wedding/stay',
   boulder: 'https://mattandjill.wedding/boulder',
   hotel: 'https://book.example.com',
@@ -61,7 +62,23 @@ describe('buildRecapModel', () => {
     assert.equal(model.dietaryNotes, 'Kate is gluten-free (severe)');
 
     assert.equal(model.declineAll, false);
+    assert.equal(model.attendingReception, true);
     assert.deepEqual(model.songRequests, ['First Day of My Life']);
+  });
+
+  it('uses reception attendance for the attending email decision', () => {
+    const welcomeOnlyPlan: SubmissionPlan = {
+      ...plan,
+      attendanceWrites: plan.attendanceWrites.map((w) => ({
+        ...w,
+        attending: w.eventRecordId === 'recLunch',
+      })),
+      childWrites: [{ partyRecordId: 'recParty', eventRecordId: 'recLunch', count: 1 }],
+    };
+    const model = buildRecapModel({ party, guests, events, plan: welcomeOnlyPlan, links });
+
+    assert.equal(model.declineAll, false);
+    assert.equal(model.attendingReception, false);
   });
 
   it('flags a full decline', () => {
@@ -72,6 +89,7 @@ describe('buildRecapModel', () => {
     };
     const model = buildRecapModel({ party, guests, events, plan: declinePlan, links });
     assert.equal(model.declineAll, true);
+    assert.equal(model.attendingReception, false);
   });
 });
 
@@ -82,18 +100,30 @@ describe('renderConfirmationEmail', () => {
 
     assert.match(email.subject, /Your RSVP is in/);
     assert.ok(email.html.includes('tok123'));
+    assert.ok(email.html.includes('jm-stamp.test.png'));
+    assert.ok(email.html.includes("Thanks! Here&#39;s") || email.html.includes("Thanks! Here's"));
     assert.ok(email.html.includes('Chris Dwyer'));
     assert.ok(email.html.includes('Kate is gluten-free (severe)'));
     assert.ok(email.text.includes('Edit your RSVP: https://mattandjill.wedding/rsvp/edit?token=tok123'));
+    assert.ok(email.text.includes('Email us at jillianmattco@gmail.com'));
+    assert.ok(email.text.includes('Planning your trip?'));
   });
 
-  it('uses the regretful subject on a full decline', () => {
-    const declinePlan: SubmissionPlan = {
+  it('uses the regretful subject when Reception is declined even if another event is accepted', () => {
+    const welcomeOnlyPlan: SubmissionPlan = {
       ...plan,
-      attendanceWrites: plan.attendanceWrites.map((w) => ({ ...w, attending: false })),
-      childWrites: [],
+      attendanceWrites: plan.attendanceWrites.map((w) => ({
+        ...w,
+        attending: w.eventRecordId === 'recLunch',
+      })),
+      childWrites: [{ partyRecordId: 'recParty', eventRecordId: 'recLunch', count: 1 }],
     };
-    const model = buildRecapModel({ party, guests, events, plan: declinePlan, links });
-    assert.match(renderConfirmationEmail(model).subject, /miss you/i);
+    const model = buildRecapModel({ party, guests, events, plan: welcomeOnlyPlan, links });
+    const email = renderConfirmationEmail(model);
+
+    assert.match(email.subject, /miss you/i);
+    assert.ok(email.html.includes("Thank you! Here&#39;s") || email.html.includes("Thank you! Here's"));
+    assert.ok(email.html.includes('Thanks for letting us know &amp; we&#39;ll miss you') || email.html.includes("Thanks for letting us know &amp; we'll miss you"));
+    assert.ok(!email.text.includes('Planning your trip?'));
   });
 });

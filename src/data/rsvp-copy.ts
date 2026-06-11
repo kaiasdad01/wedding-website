@@ -113,15 +113,16 @@ export const rsvpCopy = {
     wordmark: 'Jillian & Matt',
     subtitle: 'Lyons, Colorado · September 2026',
     introAccepted:
-      "Thank you! Here's the RSVP we have on file. You can change it any time with the button below.",
+      "Thanks! Here's the RSVP we have on file. You can change it any time before July 15th, 2026 with the button below. If you have any questions or concerns, please let us know - you can just reply to this email!",
     introDeclined:
-      "We're so sorry you can't make it — thank you for letting us know. We'll miss you!",
+      "Thank you! Here's the RSVP we have on file. Thanks for letting us know & we'll miss you!",
     partyLabel: 'Party:',
     noOneAttending: 'No one from your party',
     songsLabel: 'Song requests:',
     noteLabel: 'Your note:',
     dietaryLabel: 'Dietary notes:',
     editButton: 'Edit your RSVP',
+    contactEmail: 'jillianmattco@gmail.com',
     footerPrompt: 'Planning your trip?',
     footerStay: 'Where to stay',
     footerHotel: 'Hotel block',

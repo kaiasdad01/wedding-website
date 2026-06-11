@@ -24,6 +24,7 @@ export interface RecapGuest {
 
 export interface RecapLinks {
   edit: string;
+  logo: string;
   stay: string;
   boulder: string;
   hotel: string;
@@ -33,6 +34,7 @@ export interface RecapModel {
   partyDisplayName: string;
   email: string;
   declineAll: boolean;
+  attendingReception: boolean;
   events: RecapEvent[];
   guests: RecapGuest[];
   dietaryNotes: string;
@@ -43,6 +45,10 @@ export interface RecapModel {
 
 function fullName(guest: RsvpGuest): string {
   return `${guest.firstName} ${guest.lastName}`.trim();
+}
+
+function isReceptionEvent(event: RsvpEvent): boolean {
+  return event.eventId.toLowerCase() === 'reception' || event.name.toLowerCase().includes('reception');
 }
 
 /** Resolve the write plan + guest list into a friendly, render-ready recap. */
@@ -85,11 +91,17 @@ export function buildRecapModel(args: {
 
   const declineAll =
     events.every((e) => e.attending.length === 0 && e.childCount === 0);
+  const attendingReception = invitedEvents
+    .filter(isReceptionEvent)
+    .some((event) =>
+      partyGuests.some((guest) => attending.get(`${guest.airtableId}:${event.airtableId}`) === true),
+    );
 
   return {
     partyDisplayName: party.displayName,
     email: plan.partyEmail,
     declineAll,
+    attendingReception,
     events,
     guests,
     dietaryNotes: plan.dietaryNotes,
@@ -112,7 +124,7 @@ export function renderConfirmationEmail(model: RecapModel): {
   html: string;
   text: string;
 } {
-  const subject = model.declineAll ? emailCopy.subjectDeclined : emailCopy.subjectAccepted;
+  const subject = model.attendingReception ? emailCopy.subjectAccepted : emailCopy.subjectDeclined;
 
   const eventRows = model.events
     .map((event) => {
@@ -141,7 +153,17 @@ export function renderConfirmationEmail(model: RecapModel): {
     ? `<p style="margin:0 0 6px;"><strong>${escapeHtml(emailCopy.dietaryLabel)}</strong> ${escapeHtml(model.dietaryNotes.trim())}</p>`
     : '';
 
-  const intro = model.declineAll ? emailCopy.introDeclined : emailCopy.introAccepted;
+  const intro = model.attendingReception ? emailCopy.introAccepted : emailCopy.introDeclined;
+  const contactLine = `Email us at ${emailCopy.contactEmail}`;
+  const contactHtml = `Email us at <a href="mailto:${escapeHtml(emailCopy.contactEmail)}" style="color:#6e1f2a;">${escapeHtml(emailCopy.contactEmail)}</a>`;
+  const tripFooter = model.attendingReception
+    ? `<p style="text-align:center;font-size:14px;color:#7A8F7A;margin:18px 0 0;">
+            ${escapeHtml(emailCopy.footerPrompt)}
+            <a href="${escapeHtml(model.links.stay)}" style="color:#6e1f2a;">${escapeHtml(emailCopy.footerStay)}</a> ·
+            <a href="${escapeHtml(model.links.hotel)}" style="color:#6e1f2a;">${escapeHtml(emailCopy.footerHotel)}</a> ·
+            <a href="${escapeHtml(model.links.boulder)}" style="color:#6e1f2a;">${escapeHtml(emailCopy.footerBoulder)}</a>
+          </p>`
+    : '';
 
   const html = `<!doctype html>
 <html>
@@ -151,9 +173,7 @@ export function renderConfirmationEmail(model: RecapModel): {
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#fffdf8;border:1px solid #cdd6cd;">
         <tr><td style="padding:32px 36px;">
           <div style="text-align:center;margin-bottom:20px;">
-            <div style="display:inline-block;width:64px;height:64px;line-height:64px;border:1px solid #d4997a;color:#6e1f2a;font-size:18px;letter-spacing:1px;">J&amp;M</div>
-            <h1 style="margin:14px 0 2px;color:#6e1f2a;font-weight:normal;font-size:26px;">${escapeHtml(emailCopy.wordmark)}</h1>
-            <p style="margin:0;color:#7A8F7A;font-style:italic;">${escapeHtml(emailCopy.subtitle)}</p>
+            <img src="${escapeHtml(model.links.logo)}" width="96" height="96" alt="JM" style="display:block;margin:0 auto;width:96px;height:96px;object-fit:contain;">
           </div>
           <p style="font-size:16px;line-height:1.6;">${escapeHtml(intro)}</p>
           <p style="font-size:15px;color:#7A8F7A;margin:0 0 18px;">${escapeHtml(emailCopy.partyLabel)} <strong style="color:#6e1f2a;">${escapeHtml(model.partyDisplayName)}</strong></p>
@@ -167,13 +187,9 @@ export function renderConfirmationEmail(model: RecapModel): {
           <div style="text-align:center;margin:28px 0 8px;">
             <a href="${escapeHtml(model.links.edit)}" style="display:inline-block;background:#6e1f2a;color:#fff8ee;text-decoration:none;padding:12px 28px;letter-spacing:1px;text-transform:uppercase;font-size:13px;">${escapeHtml(emailCopy.editButton)}</a>
           </div>
+          <p style="text-align:center;font-size:14px;color:#7A8F7A;margin:12px 0 0;">${contactHtml}</p>
 
-          <p style="text-align:center;font-size:14px;color:#7A8F7A;margin:18px 0 0;">
-            ${escapeHtml(emailCopy.footerPrompt)}
-            <a href="${escapeHtml(model.links.stay)}" style="color:#6e1f2a;">${escapeHtml(emailCopy.footerStay)}</a> ·
-            <a href="${escapeHtml(model.links.hotel)}" style="color:#6e1f2a;">${escapeHtml(emailCopy.footerHotel)}</a> ·
-            <a href="${escapeHtml(model.links.boulder)}" style="color:#6e1f2a;">${escapeHtml(emailCopy.footerBoulder)}</a>
-          </p>
+          ${tripFooter}
         </td></tr>
       </table>
     </td></tr>
@@ -197,6 +213,10 @@ export function renderConfirmationEmail(model: RecapModel): {
     note ? `Note: ${model.note}` : '',
     '',
     `${emailCopy.editButton}: ${model.links.edit}`,
+    contactLine,
+    model.attendingReception
+      ? `${emailCopy.footerPrompt} ${emailCopy.footerStay}: ${model.links.stay} · ${emailCopy.footerHotel}: ${model.links.hotel} · ${emailCopy.footerBoulder}: ${model.links.boulder}`
+      : '',
   ].filter((line) => line !== '');
 
   return { subject, html, text: textLines.join('\n') };
