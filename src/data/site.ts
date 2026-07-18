@@ -17,10 +17,10 @@ export const site = {
   faq: {
     heading: "Still have questions? Woof!",
     body: [
-      "We'll be sending formal invitations out in May.",
-      "In the meantime, check back here in the coming weeks for information on room blocks, travel, and things to do in Colorado.",
+      "Check out the FAQ & Boulder tabs for answers to common questions",
     ],
-    emailIntro: "If you're not feeling patient, email my parents -",
+    emailIntro:
+      "If you have specific questions about things to do or the schedule itself, feel free to email my parents at",
   },
   builtBy: "Website Created by Kaia",
   rsvpUrl: undefined as string | undefined,
