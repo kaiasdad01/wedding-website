@@ -1,0 +1,897 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ItineraryEventCard from '../components/ItineraryEventCard.astro';
+import ItineraryLookup from '../components/ItineraryLookup.astro';
+import PaperTexture from '../components/PaperTexture.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SkipLink from '../components/SkipLink.astro';
+import TravelInterlude from '../components/TravelInterlude.astro';
+import { eventTravel, itineraryDays, travelMoments, tripNotes } from '../data/travel';
+
+const events = (await getCollection('events')).sort((a, b) => a.data.order - b.data.order);
+const hotels = (await getCollection('hotels')).sort((a, b) => a.data.order - b.data.order);
+const recommendations = (await getCollection('boulder'))
+  .filter((spot) => spot.data.url && ['Coffee', 'Hiking', 'Restaurants'].includes(spot.data.category))
+  .sort((a, b) => Number(Boolean(b.data.pick)) - Number(Boolean(a.data.pick)) || a.data.order - b.data.order)
+  .slice(0, 3);
+
+const eventsForDay = (day: string) =>
+  events.filter((event) => event.data.day.toLowerCase() === day.toLowerCase());
+const moment = (id: string) => travelMoments.find((item) => item.id === id)!;
+---
+
+<BaseLayout
+  title="Your Weekend | Jillian & Matt"
+  description="A personalized travel guide and wedding weekend itinerary for Jillian and Matt's guests."
+>
+  <SkipLink />
+  <SiteHeader />
+  <main id="main" class="itinerary-page">
+    <header class="itinerary-hero">
+      <p class="itinerary-hero__eyebrow" id="itinerary-eyebrow">Jillian & Matt · Colorado</p>
+      <h1 id="itinerary-title">The weekend,<br /><em>made for you</em></h1>
+      <p class="itinerary-hero__lede" id="itinerary-lede">
+        One beautiful stretch of Colorado, mapped from touchdown to the last toast.
+      </p>
+      <div class="itinerary-hero__dates" aria-label="Wedding weekend dates">
+        <span>09</span>
+        <i aria-hidden="true"></i>
+        <strong>24—26</strong>
+        <i aria-hidden="true"></i>
+        <span>26</span>
+      </div>
+    </header>
+
+    <div class="itinerary-shell">
+      <ItineraryLookup />
+
+      <section class="personalized-bar" id="personalized-bar" hidden aria-live="polite">
+        <div>
+          <span>Your itinerary</span>
+          <strong id="personalized-party"></strong>
+        </div>
+        <div class="personalized-bar__actions">
+          <button type="button" id="download-calendar">Add to calendar</button>
+          <button type="button" id="show-full-weekend">View full weekend</button>
+        </div>
+      </section>
+
+      <section class="decline-state" id="decline-state" hidden>
+        <p class="section-kicker">Your RSVP</p>
+        <h2>We’ll miss you in Colorado</h2>
+        <p>
+          Your party isn’t marked as attending an event, so there’s no itinerary to show. The full
+          weekend is always one click away if your plans change.
+        </p>
+        <a href="/rsvp">Update your RSVP</a>
+      </section>
+
+      <div class="itinerary-intro">
+        <div>
+          <p class="section-kicker">The lay of the land</p>
+          <h2>A weekend in three acts</h2>
+        </div>
+        <p>
+          Boulder is home base. Lyons is where we’ll celebrate on Friday. Everything below is
+          arranged in the order you’ll need it — with the little details tucked right in.
+        </p>
+      </div>
+
+      <TravelInterlude moment={moment('arrival')} />
+
+      <section class="trip-facts" aria-label="Trip essentials">
+        {
+          tripNotes.map((note) => (
+            <article>
+              <p>{note.label}</p>
+              <h3>{note.value}</h3>
+              <span>{note.detail}</span>
+            </article>
+          ))
+        }
+      </section>
+
+      <div class="weekend-schedule" id="weekend-schedule">
+        {
+          itineraryDays.map((day) => {
+            const dayEvents = eventsForDay(day.day);
+            return (
+              <section class="itinerary-day" id={day.id} data-itinerary-day>
+                <header class="itinerary-day__header">
+                  <div>
+                    <p>{day.eyebrow}</p>
+                    <h2>{day.day}</h2>
+                  </div>
+                  <div>
+                    <strong>{day.date}</strong>
+                    <span>{day.summary}</span>
+                  </div>
+                </header>
+
+                {day.id === 'friday' && (
+                  <div class="itinerary-day__interlude">
+                    <TravelInterlude moment={moment('lyons')} compact />
+                  </div>
+                )}
+
+                <div class="itinerary-day__events">
+                  {dayEvents.map((event) => (
+                    <ItineraryEventCard
+                      event={event}
+                      travel={eventTravel[event.data.order]}
+                      index={event.data.order - 1}
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })
+        }
+      </div>
+
+      <TravelInterlude moment={moment('packing')} />
+
+      <section class="stay-spotlight" aria-labelledby="stay-title">
+        <div>
+          <p class="section-kicker">Your home base</p>
+          <h2 id="stay-title">Stay in the middle of it all</h2>
+          <p>
+            Our Boulder hotel block keeps Thursday’s welcome event, Friday’s shuttle, and a very
+            good Saturday morning within easy reach.
+          </p>
+        </div>
+        <div class="stay-spotlight__hotels">
+          {
+            hotels.map((hotel, index) => (
+              <article>
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3>{hotel.data.name}</h3>
+                  <p>{hotel.data.address}</p>
+                  <a href={hotel.data.bookingUrl} target="_blank" rel="noopener">
+                    View hotel <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="field-notes" aria-labelledby="field-notes-title">
+        <div class="field-notes__heading">
+          <div>
+            <p class="section-kicker">If you have a free hour</p>
+            <h2 id="field-notes-title">A few field notes</h2>
+          </div>
+          <a href="/boulder">Explore the full Boulder guide <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="field-notes__grid">
+          {
+            recommendations.map((spot) => (
+              <a href={spot.data.url} target="_blank" rel="noopener">
+                <span>{spot.data.category}</span>
+                <h3>{spot.data.name}</h3>
+                <p>{spot.data.note}</p>
+                <i aria-hidden="true">↗</i>
+              </a>
+            ))
+          }
+        </div>
+      </section>
+    </div>
+  </main>
+  <SiteFooter />
+  <PaperTexture />
+</BaseLayout>
+
+<script>
+  import {
+    attendanceLabel,
+    eventMatches,
+    hasAttendanceAnswers,
+    personalizedEvents,
+    type ItineraryParty,
+    type ItinerarySelections,
+  } from '../lib/itinerary';
+
+  type LookupParty = ItineraryParty & {
+    submitted?: boolean;
+    selections?: ItinerarySelections;
+  };
+
+  type LookupResponse =
+    | { ok: true; status: 'found'; party: LookupParty }
+    | { ok: true; status: 'multiple'; parties: LookupParty[] }
+    | { ok: true; status: 'not_found'; suggestions?: LookupParty[] }
+    | { ok: false; message?: string };
+
+  const form = document.querySelector<HTMLFormElement>('#itinerary-lookup-form');
+  const input = document.querySelector<HTMLInputElement>('#itinerary-name');
+  const status = document.querySelector<HTMLElement>('#itinerary-lookup-status');
+  const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  const lookup = document.querySelector<HTMLElement>('.itinerary-lookup');
+  const personalizedBar = document.querySelector<HTMLElement>('#personalized-bar');
+  const personalizedParty = document.querySelector<HTMLElement>('#personalized-party');
+  const declineState = document.querySelector<HTMLElement>('#decline-state');
+  const title = document.querySelector<HTMLElement>('#itinerary-title');
+  const lede = document.querySelector<HTMLElement>('#itinerary-lede');
+  const eyebrow = document.querySelector<HTMLElement>('#itinerary-eyebrow');
+  const daySections = [...document.querySelectorAll<HTMLElement>('[data-itinerary-day]')];
+  const eventCards = [...document.querySelectorAll<HTMLElement>('[data-itinerary-event]')];
+  const calendarButton = document.querySelector<HTMLButtonElement>('#download-calendar');
+  const fullWeekendButton = document.querySelector<HTMLButtonElement>('#show-full-weekend');
+
+  let matchedParties: LookupParty[] = [];
+
+  function escapeHtml(value: string): string {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function setStatus(message: string): void {
+    if (status) status.innerHTML = `<p>${message}</p>`;
+  }
+
+  function setBusy(busy: boolean): void {
+    if (!submit) return;
+    submit.disabled = busy;
+    submit.textContent = busy ? 'Finding your plans…' : 'Find my weekend';
+  }
+
+  function showMatches(parties: LookupParty[]): void {
+    matchedParties = parties;
+    if (!status) return;
+    status.innerHTML = `
+      <p>We found a few possible invitations. Which one is yours?</p>
+      <div class="lookup-matches">
+        ${parties
+          .map(
+            (party, index) => `
+              <button class="lookup-match" type="button" data-party-index="${index}">
+                <span>${escapeHtml(party.displayName)}</span>
+                <span aria-hidden="true">Choose →</span>
+              </button>`,
+          )
+          .join('')}
+      </div>`;
+  }
+
+  function resetPublicView(): void {
+    eventCards.forEach((card) => {
+      card.hidden = false;
+      const attendance = card.querySelector<HTMLElement>('[data-attendance]');
+      if (attendance) {
+        attendance.hidden = true;
+        attendance.textContent = '';
+      }
+    });
+    daySections.forEach((day) => (day.hidden = false));
+    if (lookup) lookup.hidden = false;
+    if (personalizedBar) personalizedBar.hidden = true;
+    if (declineState) declineState.hidden = true;
+    if (title) title.innerHTML = 'The weekend,<br><em>made for you</em>';
+    if (lede) lede.textContent = 'One beautiful stretch of Colorado, mapped from touchdown to the last toast.';
+    if (eyebrow) eyebrow.textContent = 'Jillian & Matt · Colorado';
+  }
+
+  function applyPersonalization(party: ItineraryParty, selections: ItinerarySelections): void {
+    if (!hasAttendanceAnswers(selections)) {
+      setStatus(
+        `We found ${escapeHtml(party.displayName)}, but there isn’t a completed RSVP yet. <a href="/rsvp">Finish your RSVP</a> to build your itinerary.`,
+      );
+      return;
+    }
+
+    const attending = personalizedEvents(party, selections);
+    const declinedAll = attending.length === 0;
+
+    eventCards.forEach((card) => {
+      const ids = (card.dataset.rsvpIds ?? '').split(',').filter(Boolean);
+      const match = eventMatches(ids, attending);
+      card.hidden = !match;
+      const attendance = card.querySelector<HTMLElement>('[data-attendance]');
+      if (attendance && match) {
+        attendance.textContent = `Coming: ${attendanceLabel(match)}`;
+        attendance.hidden = false;
+      }
+    });
+
+    daySections.forEach((day) => {
+      day.hidden = !day.querySelector('[data-itinerary-event]:not([hidden])');
+    });
+
+    if (lookup) lookup.hidden = true;
+    if (personalizedBar) personalizedBar.hidden = false;
+    if (personalizedParty) personalizedParty.textContent = party.displayName;
+    if (declineState) declineState.hidden = !declinedAll;
+    if (title) title.innerHTML = `Your weekend,<br><em>${escapeHtml(party.displayName)}</em>`;
+    if (lede) {
+      lede.textContent = declinedAll
+        ? 'Your RSVP is saved. We’ll miss you, and we’re glad you stopped by.'
+        : 'Your confirmed plans, practical details, and a little room to wander.';
+    }
+    if (eyebrow) eyebrow.textContent = 'A Colorado weekend · just for your party';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function useLookupParty(party: LookupParty): void {
+    if (!party.submitted || !party.selections) {
+      setStatus(
+        `We found ${escapeHtml(party.displayName)}, but there isn’t a completed RSVP yet. <a href="/rsvp">Finish your RSVP</a> to build your itinerary.`,
+      );
+      return;
+    }
+    applyPersonalization(party, party.selections);
+  }
+
+  async function lookupParty(name: string): Promise<void> {
+    setBusy(true);
+    setStatus('Looking for your invitation…');
+    try {
+      const response = await fetch(`/api/rsvp/lookup?q=${encodeURIComponent(name)}`, {
+        headers: { Accept: 'application/json' },
+      });
+      const data = (await response.json().catch(() => null)) as LookupResponse | null;
+      if (!data || !data.ok) {
+        setStatus(escapeHtml(data?.message ?? 'We couldn’t search right now. Please try again.'));
+      } else if (data.status === 'found') {
+        useLookupParty(data.party);
+      } else if (data.status === 'multiple') {
+        showMatches(data.parties);
+      } else {
+        setStatus('We couldn’t find that name. Try it as it appears on your invitation.');
+      }
+    } catch {
+      setStatus('We couldn’t search right now. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function loadToken(token: string): Promise<void> {
+    setStatus('Loading your saved weekend…');
+    try {
+      const response = await fetch(`/api/rsvp/load?token=${encodeURIComponent(token)}`, {
+        headers: { Accept: 'application/json' },
+      });
+      const data = (await response.json().catch(() => null)) as
+        | { ok: true; party: ItineraryParty; selections: ItinerarySelections }
+        | { ok: false; message?: string }
+        | null;
+      if (data?.ok) {
+        applyPersonalization(data.party, data.selections);
+      } else {
+        setStatus(
+          escapeHtml(data?.message ?? 'This personal link is no longer valid. You can still find your plans by name.'),
+        );
+      }
+    } catch {
+      setStatus('We couldn’t load your saved itinerary. You can still find your plans by name.');
+    }
+  }
+
+  function calendarEscape(value: string): string {
+    return value.replace(/\\/g, '\\\\').replace(/,/g, '\\,').replace(/;/g, '\\;').replace(/\n/g, '\\n');
+  }
+
+  function downloadCalendar(): void {
+    const visibleCards = eventCards.filter((card) => !card.hidden);
+    if (visibleCards.length === 0) return;
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const entries = visibleCards.map((card, index) =>
+      [
+        'BEGIN:VEVENT',
+        `UID:jm-weekend-${index}-${card.dataset.start}@mattandjill.wedding`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART;TZID=America/Denver:${card.dataset.start}`,
+        `DTEND;TZID=America/Denver:${card.dataset.end}`,
+        `SUMMARY:${calendarEscape(card.dataset.title ?? 'Jillian & Matt wedding weekend')}`,
+        `LOCATION:${calendarEscape(card.dataset.location ?? 'Colorado')}`,
+        'END:VEVENT',
+      ].join('\r\n'),
+    );
+    const calendar = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Jillian and Matt//Wedding Weekend//EN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      ...entries,
+      'END:VCALENDAR',
+    ].join('\r\n');
+    const url = URL.createObjectURL(new Blob([calendar], { type: 'text/calendar;charset=utf-8' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'jillian-matt-weekend.ics';
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const name = input?.value.trim() ?? '';
+    if (name) void lookupParty(name);
+  });
+
+  status?.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-party-index]');
+    if (!button) return;
+    const party = matchedParties[Number(button.dataset.partyIndex)];
+    if (party) useLookupParty(party);
+  });
+
+  fullWeekendButton?.addEventListener('click', () => {
+    resetPublicView();
+    history.replaceState({}, '', window.location.pathname);
+  });
+  calendarButton?.addEventListener('click', downloadCalendar);
+
+  const token = new URLSearchParams(window.location.search).get('token');
+  if (token) void loadToken(token);
+</script>
+
+<style is:global>
+  .itinerary-page {
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 8% 7%, color-mix(in srgb, var(--blue) 34%, transparent), transparent 23rem),
+      var(--cream);
+  }
+
+  .itinerary-hero {
+    min-height: 510px;
+    padding: clamp(4.2rem, 9vw, 7rem) var(--space-md) 6.5rem;
+    text-align: center;
+  }
+
+  .itinerary-hero__eyebrow,
+  .section-kicker {
+    margin: 0 0 0.85rem;
+    color: var(--sage);
+    font-size: 0.78rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .itinerary-hero h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 7.5vw, 6.5rem);
+    font-weight: normal;
+    letter-spacing: -0.02em;
+    line-height: 0.9;
+    color: var(--wine);
+  }
+
+  .itinerary-hero h1 em {
+    color: var(--terracotta);
+    font-family: var(--font-accent);
+    font-size: 0.72em;
+    font-weight: normal;
+  }
+
+  .itinerary-hero__lede {
+    max-width: 590px;
+    margin: 1.5rem auto;
+    color: var(--wine);
+    font-size: clamp(1.1rem, 2vw, 1.35rem);
+    line-height: 1.5;
+  }
+
+  .itinerary-hero__dates {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    margin-top: 2rem;
+    color: var(--sage);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+  }
+
+  .itinerary-hero__dates i {
+    width: 38px;
+    height: 1px;
+    background: var(--terracotta);
+  }
+
+  .itinerary-hero__dates strong {
+    color: var(--wine);
+    font-weight: normal;
+  }
+
+  .itinerary-shell {
+    position: relative;
+    z-index: 1;
+    width: min(1100px, calc(100% - 2 * var(--space-md)));
+    margin: 0 auto;
+    padding-bottom: clamp(4rem, 9vw, 7rem);
+  }
+
+  .personalized-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-top: -2.2rem;
+    padding: 1.1rem 1.3rem;
+    background: var(--wine);
+    color: var(--cream);
+  }
+
+  .personalized-bar[hidden],
+  .decline-state[hidden],
+  .itinerary-day[hidden],
+  .itinerary-lookup[hidden] {
+    display: none;
+  }
+
+  .personalized-bar > div:first-child {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .personalized-bar span {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    opacity: 0.7;
+    text-transform: uppercase;
+  }
+
+  .personalized-bar strong {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: normal;
+  }
+
+  .personalized-bar__actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .personalized-bar button {
+    min-height: 44px;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid color-mix(in srgb, var(--cream) 55%, var(--wine));
+    background: transparent;
+    color: var(--cream);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 0.73rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .personalized-bar button:hover,
+  .personalized-bar button:focus-visible {
+    border-color: var(--cream);
+    background: color-mix(in srgb, var(--cream) 12%, transparent);
+  }
+
+  .decline-state {
+    max-width: 720px;
+    margin: 2rem auto 0;
+    padding: 2.5rem;
+    border: 1px solid var(--sage);
+    text-align: center;
+  }
+
+  .decline-state h2,
+  .itinerary-intro h2,
+  .stay-spotlight h2,
+  .field-notes h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: normal;
+    line-height: 1.05;
+    color: var(--wine);
+  }
+
+  .decline-state > p:not(.section-kicker) {
+    margin: 0.8rem auto 1rem;
+    font-size: 1.1rem;
+    line-height: 1.55;
+    color: var(--wine);
+  }
+
+  .decline-state a {
+    color: var(--wine);
+    text-underline-offset: 0.3rem;
+  }
+
+  .itinerary-intro {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: clamp(2rem, 8vw, 7rem);
+    align-items: end;
+    padding: clamp(5rem, 9vw, 8rem) 0 3rem;
+  }
+
+  .itinerary-intro > p {
+    max-width: 600px;
+    margin: 0;
+    color: var(--wine);
+    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+    line-height: 1.6;
+  }
+
+  .trip-facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 1.5rem 0 clamp(5rem, 9vw, 8rem);
+    border: 1px solid color-mix(in srgb, var(--sage) 45%, var(--cream));
+  }
+
+  .trip-facts article {
+    padding: 1.5rem;
+  }
+
+  .trip-facts article + article {
+    border-left: 1px solid color-mix(in srgb, var(--sage) 45%, var(--cream));
+  }
+
+  .trip-facts p {
+    margin: 0 0 0.4rem;
+    color: var(--terracotta);
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .trip-facts h3 {
+    margin: 0 0 0.45rem;
+    color: var(--wine);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: normal;
+  }
+
+  .trip-facts span {
+    color: var(--sage);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  .weekend-schedule {
+    display: grid;
+    gap: clamp(4rem, 9vw, 7rem);
+    margin-bottom: clamp(5rem, 9vw, 8rem);
+  }
+
+  .itinerary-day__header {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: 2rem;
+    align-items: end;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid var(--sage);
+  }
+
+  .itinerary-day__header p {
+    margin: 0 0 0.3rem;
+    color: var(--terracotta);
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .itinerary-day__header h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 6vw, 5rem);
+    font-weight: normal;
+    line-height: 0.95;
+    color: var(--wine);
+  }
+
+  .itinerary-day__header > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .itinerary-day__header strong {
+    color: var(--wine);
+    font-size: 1.05rem;
+    font-weight: normal;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .itinerary-day__header span {
+    color: var(--sage);
+    font-size: 1.05rem;
+    font-style: italic;
+  }
+
+  .itinerary-day__interlude {
+    margin: 1.2rem 0;
+  }
+
+  .stay-spotlight {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: clamp(2rem, 8vw, 6rem);
+    margin: clamp(5rem, 9vw, 8rem) 0;
+    padding: clamp(2rem, 5vw, 4rem);
+    background: var(--wine);
+    color: var(--cream);
+  }
+
+  .stay-spotlight .section-kicker {
+    color: var(--terracotta);
+  }
+
+  .stay-spotlight h2 {
+    color: var(--cream);
+  }
+
+  .stay-spotlight > div:first-child > p:last-child {
+    font-size: 1.08rem;
+    line-height: 1.55;
+  }
+
+  .stay-spotlight__hotels article {
+    display: grid;
+    grid-template-columns: 45px 1fr;
+    gap: 1rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid color-mix(in srgb, var(--cream) 32%, var(--wine));
+  }
+
+  .stay-spotlight__hotels > article > span {
+    color: var(--terracotta);
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+  }
+
+  .stay-spotlight__hotels h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-weight: normal;
+  }
+
+  .stay-spotlight__hotels p {
+    margin: 0.2rem 0 0.65rem;
+    opacity: 0.75;
+  }
+
+  .stay-spotlight__hotels a {
+    color: var(--cream);
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-underline-offset: 0.3rem;
+  }
+
+  .field-notes__heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .field-notes__heading > a {
+    color: var(--wine);
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-underline-offset: 0.3rem;
+  }
+
+  .field-notes__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border: 1px solid color-mix(in srgb, var(--sage) 45%, var(--cream));
+  }
+
+  .field-notes__grid > a {
+    position: relative;
+    min-height: 230px;
+    padding: 1.5rem;
+    color: var(--wine);
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .field-notes__grid > a + a {
+    border-left: 1px solid color-mix(in srgb, var(--sage) 45%, var(--cream));
+  }
+
+  .field-notes__grid > a:hover {
+    z-index: 1;
+    background: color-mix(in srgb, var(--blue) 36%, var(--cream));
+    transform: translateY(-3px);
+  }
+
+  .field-notes__grid span {
+    color: var(--terracotta);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .field-notes__grid h3 {
+    margin: 1.2rem 0 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-weight: normal;
+  }
+
+  .field-notes__grid p {
+    margin: 0;
+    color: var(--sage);
+    line-height: 1.5;
+  }
+
+  .field-notes__grid i {
+    position: absolute;
+    right: 1.4rem;
+    bottom: 1.2rem;
+    font-style: normal;
+  }
+
+  @media (max-width: 760px) {
+    .itinerary-hero {
+      min-height: 430px;
+    }
+
+    .itinerary-shell {
+      width: min(100% - 2 * var(--space-sm), 1100px);
+    }
+
+    .itinerary-intro,
+    .itinerary-day__header,
+    .stay-spotlight {
+      grid-template-columns: 1fr;
+    }
+
+    .trip-facts,
+    .field-notes__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .trip-facts article + article,
+    .field-notes__grid > a + a {
+      border-top: 1px solid color-mix(in srgb, var(--sage) 45%, var(--cream));
+      border-left: 0;
+    }
+
+    .field-notes__heading {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .personalized-bar {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .personalized-bar__actions {
+      width: 100%;
+    }
+
+    .personalized-bar button {
+      flex: 1;
+    }
+
+    .itinerary-day__header {
+      gap: 1rem;
+    }
+
+    .stay-spotlight {
+      padding: 2rem 1.4rem;
+    }
+  }
+</style>

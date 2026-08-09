@@ -24,6 +24,7 @@ const guests: RsvpGuest[] = [
 
 const links: RecapLinks = {
   edit: 'https://mattandjill.wedding/rsvp/edit?token=tok123',
+  itinerary: 'https://mattandjill.wedding/itinerary?token=tok123',
   logo: 'https://mattandjill.wedding/_astro/jm-stamp.test.png',
   stay: 'https://mattandjill.wedding/stay',
   boulder: 'https://mattandjill.wedding/boulder',
@@ -126,6 +127,7 @@ describe('renderConfirmationEmail', () => {
     assert.ok(email.html.includes('Chris Dwyer'));
     assert.ok(email.html.includes('Kate is gluten-free (severe)'));
     assert.ok(email.text.includes('Edit your RSVP: https://mattandjill.wedding/rsvp/edit?token=tok123'));
+    assert.ok(email.text.includes('Your itinerary: https://mattandjill.wedding/itinerary?token=tok123'));
     assert.ok(email.text.includes('Email us at jillianmattco@gmail.com'));
     assert.ok(email.text.includes('Planning your trip?'));
   });
