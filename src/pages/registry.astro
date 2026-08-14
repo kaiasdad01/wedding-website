@@ -1,0 +1,115 @@
+---
+import { site } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SkipLink from '../components/SkipLink.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import PaperTexture from '../components/PaperTexture.astro';
+import PageHero from '../components/PageHero.astro';
+---
+<BaseLayout
+  title="Registry | Jillian & Matt"
+  description="A small Zola registry for anyone who'd like to celebrate with something extra."
+>
+  <SkipLink />
+  <SiteHeader />
+  <main id="main" class="registry">
+    <PageHero
+      eyebrow=""
+      title="Registry"
+      intro="Your presence really is the gift — making the trip out to Colorado means so much to us. If you'd like to celebrate with something extra, we've gathered a few things on Zola."
+    />
+
+    <div class="registry__embed">
+      <a
+        class="zola-registry-embed"
+        href={site.registryUrl}
+        data-registry-key={site.registryKey}
+      >
+        Our Zola Wedding Registry
+      </a>
+      <script is:inline>
+        !function(e,t,n){var s,a=e.getElementsByTagName(t)[0];e.getElementById(n)||(s=e.createElement(t),s.id=n,s.async=!0,s.src="https://widget.zola.com/js/widget.js",a.parentNode.insertBefore(s,a))}(document,"script","zola-wjs");
+      </script>
+    </div>
+
+    <p class="registry__fallback">
+      Prefer to browse on Zola?
+      <a
+        class="registry__fallback-link"
+        href={site.registryUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Open the registry in a new tab
+      </a>
+    </p>
+  </main>
+  <SiteFooter />
+  <PaperTexture />
+</BaseLayout>
+
+<style>
+  .registry {
+    padding: var(--space-md) var(--space-sm) var(--space-lg);
+  }
+
+  .registry__embed {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 var(--space-md);
+    min-height: 320px;
+  }
+
+  .registry__embed :global(.zola-registry-embed) {
+    display: inline-block;
+    font-family: var(--font-body);
+    font-size: clamp(1.05rem, 1.25vw, 1.15rem);
+    color: var(--terracotta);
+    font-weight: 500;
+    text-decoration: none;
+    border-bottom: 1px solid var(--terracotta);
+    padding-bottom: 1px;
+  }
+
+  .registry__embed :global(.zola-registry-embed:hover),
+  .registry__embed :global(.zola-registry-embed:focus-visible) {
+    color: var(--wine);
+    border-color: var(--wine);
+    outline: none;
+  }
+
+  .registry__fallback {
+    max-width: 720px;
+    margin: var(--space-lg) auto 0;
+    padding: 0 var(--space-md);
+    text-align: center;
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--sage);
+    font-size: clamp(0.95rem, 1.2vw, 1.05rem);
+    line-height: 1.5;
+  }
+
+  .registry__fallback-link {
+    color: var(--wine);
+    text-decoration: none;
+    border-bottom: 1px solid var(--terracotta);
+    padding-bottom: 1px;
+    font-style: normal;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .registry__fallback-link:hover,
+  .registry__fallback-link:focus-visible {
+    color: var(--terracotta);
+    border-color: var(--wine);
+    outline: none;
+  }
+
+  @media (min-width: 768px) {
+    .registry {
+      padding: var(--space-md) var(--space-md) var(--space-lg);
+    }
+  }
+</style>
