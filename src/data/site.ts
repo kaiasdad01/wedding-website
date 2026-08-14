@@ -26,4 +26,6 @@ export const site = {
   rsvpUrl: undefined as string | undefined,
   rsvpDeadline: "July 15, 2026",
   hotelBlockUrl: "https://book.passkey.com/go/DiFilippoDwyer",
+  registryUrl: "https://www.zola.com/wedding/jillianandmattseptember25",
+  registryKey: "jillianandmattseptember25",
 } as const;
