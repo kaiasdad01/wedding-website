@@ -113,7 +113,7 @@ export function validateSubmission(
       return invalid('event_not_invited', 'One of the events is not part of this invitation.');
     }
     if (!event.allowsChildren) {
-      return invalid('children_not_allowed', `${event.name} is an adults-only event.`);
+      return invalid('children_not_allowed', `Children can't be added for ${event.name}.`);
     }
     childByEvent.set(event.airtableId, {
       partyRecordId: party.airtableId,

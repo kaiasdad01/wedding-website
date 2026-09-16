@@ -46,7 +46,7 @@ export const rsvpCopy = {
     whosComing: "Who's coming?",
     yes: 'Yes',
     no: 'No',
-    adultsOnlyNote: 'The reception is an adults-only celebration.',
+    kidsWelcomeNote: 'Kids are welcome at this one.',
     back: '← Back',
     next: 'Next · {event} →', // {event} = the next event's name
     continue: 'Continue →',

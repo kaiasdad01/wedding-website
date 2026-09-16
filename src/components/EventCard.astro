@@ -6,11 +6,26 @@ interface Props {
   time: string;
   locationCity: string;
   venue: string;
+  address: string;
+  allowsChildren?: boolean;
   note?: string;
   delayMs?: number;
 }
 
-const { day, name, subtitle, time, locationCity, venue, note, delayMs = 0 } = Astro.props;
+const {
+  day,
+  name,
+  subtitle,
+  time,
+  locationCity,
+  venue,
+  address,
+  allowsChildren = false,
+  note,
+  delayMs = 0,
+} = Astro.props;
+
+const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 ---
 <article class="event-card" style={`--delay: ${delayMs}ms`}>
   <span class="event-card__day">{day}</span>
@@ -20,8 +35,18 @@ const { day, name, subtitle, time, locationCity, venue, note, delayMs = 0 } = As
   <div class="event-card__divider"></div>
   <p class="event-card__location">
     {locationCity}<br />
-    <span class="event-card__venue">{venue}</span>
+    <span class="event-card__venue">{venue}</span><br />
+    <a
+      class="event-card__address"
+      href={mapsUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${venue} address: ${address} (opens in Google Maps)`}
+    >
+      {address}
+    </a>
   </p>
+  {allowsChildren && <p class="event-card__note">Kids welcome</p>}
   {note && <p class="event-card__note">{note}</p>}
 </article>
 
@@ -98,6 +123,22 @@ const { day, name, subtitle, time, locationCity, venue, note, delayMs = 0 } = As
     color: var(--wine);
   }
 
+  .event-card__address {
+    display: inline-block;
+    margin-top: 0.2em;
+    font-style: normal;
+    font-size: 0.95em;
+    color: var(--wine);
+    text-decoration: none;
+    line-height: 1.4;
+  }
+
+  .event-card__address:hover,
+  .event-card__address:focus-visible {
+    color: var(--terracotta);
+    text-decoration: underline;
+  }
+
   .event-card__note {
     font-family: var(--font-body);
     font-size: clamp(1rem, 1.2vw, 1.1rem);
@@ -106,6 +147,11 @@ const { day, name, subtitle, time, locationCity, venue, note, delayMs = 0 } = As
     margin-top: auto;
     padding-top: var(--space-sm);
     line-height: 1.5;
+  }
+
+  .event-card__note + .event-card__note {
+    margin-top: 0;
+    padding-top: var(--space-xs);
   }
 
   @media (prefers-reduced-motion: no-preference) {

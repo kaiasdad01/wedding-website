@@ -402,8 +402,8 @@ import PaperTexture from '../components/PaperTexture.astro';
       .join('');
 
     const extra = event.allowsChildren
-      ? ''
-      : `<p class="event-note">${copy.events.adultsOnlyNote}</p>`;
+      ? `<p class="event-note">${copy.events.kidsWelcomeNote}</p>`
+      : '';
 
     const ready = eventAnswered(event);
     const nextLabel =

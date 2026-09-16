@@ -25,6 +25,8 @@ const events = (await getCollection('events')).sort(
         time={event.data.time}
         locationCity={event.data.locationCity}
         venue={event.data.venue}
+        address={event.data.address}
+        allowsChildren={event.data.allowsChildren}
         note={event.data.note}
         delayMs={idx * 100}
       />
