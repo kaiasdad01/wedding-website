@@ -11,6 +11,8 @@ const events = defineCollection({
     time: z.string(),
     locationCity: z.string(),
     venue: z.string(),
+    address: z.string(),
+    allowsChildren: z.boolean().optional(),
     note: z.string().optional(),
   }),
 });
