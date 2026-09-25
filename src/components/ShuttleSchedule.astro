@@ -1,429 +1,260 @@
 ---
 type Stop = {
-  name: string;
-  time?: string;
+  time: string;
+  place: string;
   note?: string;
-  primary?: boolean;
 };
 
-type Line = {
-  id: string;
-  badge: string;
-  color: string;
-  title: string;
+type Route = {
+  name: string;
   subtitle: string;
   stops: Stop[];
+  note?: string;
 };
 
-const lines: Line[] = [
+const routes: Route[] = [
   {
-    id: 'wedding',
-    badge: 'W',
-    color: '#00913a',
-    title: 'To the Wedding',
+    name: 'To the Wedding',
     subtitle: '4 buses · board at the Limelight',
     stops: [
-      { name: 'Limelight Hotel Boulder', time: '4:30 PM', note: 'departs', primary: true },
-      { name: 'Lyons Farmette', time: '5:00 PM', note: 'arrives' },
+      { time: '4:30 PM', place: 'Limelight Hotel Boulder', note: 'departs' },
+      { time: '5:00 PM', place: 'Lyons Farmette', note: 'arrives' },
     ],
   },
   {
-    id: 'party',
-    badge: 'P',
-    color: '#ee3a32',
-    title: 'To the After-Party',
+    name: 'To the After-Party',
     subtitle: '4 buses · the newlyweds ride with you',
     stops: [
-      { name: 'Lyons Farmette', time: '10:15 PM', note: 'departs', primary: true },
-      { name: 'Spirit Hound Distillers', time: '~10:30 PM', note: 'after-party' },
-      { name: 'Limelight Hotel Boulder', time: '~11:00 PM', note: 'for those heading to bed' },
+      { time: '10:15 PM', place: 'Lyons Farmette', note: 'departs' },
+      { time: '~10:30 PM', place: 'Spirit Hound Distillers', note: 'after-party' },
+      { time: '~11:00 PM', place: 'Limelight Hotel Boulder', note: 'for those heading to bed' },
     ],
   },
   {
-    id: 'home',
-    badge: 'H',
-    color: '#b93ab5',
-    title: 'Home to the Hotel',
-    subtitle: '2 buses each run · Spirit Hound → Limelight',
+    name: 'Home to the Hotel',
+    subtitle: '2 buses each run · Spirit Hound to the Limelight',
     stops: [
-      { name: 'Spirit Hound Distillers' },
-      { name: 'Limelight Hotel Boulder' },
+      { time: '11:30 PM', place: 'Spirit Hound Distillers', note: 'arrives Limelight ~12:00 AM' },
+      { time: '12:30 AM', place: 'Spirit Hound Distillers', note: 'arrives Limelight ~1:00 AM' },
     ],
+    note: 'The 12:30 AM bus is the last one of the night',
   },
 ];
-
-const homeRuns = [
-  { time: '11:30 PM', note: 'arrives ~12:00 AM' },
-  { time: '12:30 AM', note: 'Last bus · ~1:00 AM', last: true },
-];
 ---
-<section class="shuttle" aria-labelledby="shuttle-title">
-  <header class="shuttle__header">
-    <p class="shuttle__eyebrow">Jillian + Matt · Wedding Shuttle Service</p>
+<section class="shuttle" id="shuttle" aria-labelledby="shuttle-title">
+  <div class="shuttle__header">
+    <div class="rule"></div>
     <h2 class="shuttle__title" id="shuttle-title">Shuttle Schedule</h2>
-    <p class="shuttle__meta">
-      <span>Friday, September 25, 2026</span>
-      <span class="shuttle__sep" aria-hidden="true">·</span>
-      <span>Buses leave on time</span>
-    </p>
-  </header>
+    <div class="rule"></div>
+  </div>
 
-  {lines.map((line) => (
-    <article class="shuttle__line" style={`--line-color: ${line.color}`} aria-labelledby={`line-${line.id}`}>
-      <div class="shuttle__line-head">
-        <span class="shuttle__badge" aria-hidden="true">{line.badge}</span>
-        <div>
-          <h3 class="shuttle__line-title" id={`line-${line.id}`}>{line.title}</h3>
-          <p class="shuttle__line-sub">{line.subtitle}</p>
-        </div>
-      </div>
+  <p class="shuttle__intro">
+    Friday, September 25 &middot; buses leave on time, so please be at your stop
+    15 minutes early. Parking at the venue is limited, so please ride the shuttle.
+  </p>
 
-      <ol class="shuttle__stops" style={`--stops: ${line.stops.length}`}>
-        {line.stops.map((stop) => (
-          <li class="shuttle__stop">
-            <span class="shuttle__dot" aria-hidden="true"></span>
-            <span class="shuttle__stop-name">{stop.name}</span>
-            {stop.time && (
-              <span class:list={['shuttle__time', { 'shuttle__time--primary': stop.primary }]}>
-                {stop.time}
-              </span>
-            )}
-            {stop.note && <span class="shuttle__note">{stop.note}</span>}
-          </li>
-        ))}
-      </ol>
-
-      {line.id === 'home' && (
-        <ul class="shuttle__runs" aria-label="Departures from Spirit Hound">
-          {homeRuns.map((run) => (
-            <li class:list={['shuttle__run', { 'shuttle__run--last': run.last }]}>
-              <span class="shuttle__run-time">{run.time}</span>
-              <span class="shuttle__run-note">{run.note}</span>
+  <div class="shuttle__grid">
+    {routes.map((route, idx) => (
+      <article class="shuttle-card" style={`--delay: ${idx * 100}ms`}>
+        <h3 class="shuttle-card__name">{route.name}</h3>
+        <p class="shuttle-card__subtitle">{route.subtitle}</p>
+        <div class="shuttle-card__divider"></div>
+        <ol class="shuttle-card__stops">
+          {route.stops.map((stop) => (
+            <li class="shuttle-card__stop">
+              <span class="shuttle-card__time">{stop.time}</span>
+              <span class="shuttle-card__place">{stop.place}</span>
+              {stop.note && <span class="shuttle-card__stop-note">{stop.note}</span>}
             </li>
           ))}
-        </ul>
-      )}
-    </article>
-  ))}
+        </ol>
+        {route.note && <p class="shuttle-card__note">{route.note}</p>}
+      </article>
+    ))}
+  </div>
 
-  <footer class="shuttle__footer">
-    <p>
-      <span class="shuttle__tag">Service note</span>
-      Be at your stop <strong>15 minutes early</strong>. Venue parking is limited — please ride the shuttle.
-    </p>
-    <p class="shuttle__addresses">
-      <span><strong>Lyons Farmette</strong> 4121 Ute Hwy, Lyons</span>
-      <span class="shuttle__sep" aria-hidden="true">·</span>
-      <span><strong>Limelight Hotel</strong> Boulder</span>
-      <span class="shuttle__sep" aria-hidden="true">·</span>
-      <span><strong>Spirit Hound</strong> Lyons</span>
-    </p>
-  </footer>
+  <p class="shuttle__addresses">
+    Lyons Farmette, 4121 Ute Hwy, Lyons &middot; Limelight Hotel, Boulder &middot;
+    Spirit Hound Distillers, Lyons
+  </p>
 </section>
 
 <style>
   .shuttle {
-    --ink: #141414;
-    --paper: #fafaf7;
-    --muted: #5f5f5f;
-    --rule: #d6d6d2;
-    --signal: #ffcc00;
-    --dot: 44px;
-    --track: 14px;
-
-    max-width: 960px;
-    margin: var(--space-md) auto 0;
-    border: 2px solid var(--ink);
-    background: var(--paper);
-    color: var(--ink);
-    font-family: 'Chivo', 'Cormorant Garamond', Georgia, serif;
-    width: calc(100% - 2 * var(--space-md));
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: var(--space-md) var(--space-md) var(--space-lg);
   }
 
   .shuttle__header {
-    padding: 1.75rem 2.75rem 1.9rem;
-    background: var(--ink);
-    color: var(--paper);
-    border-bottom: 6px solid var(--signal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
   }
 
-  .shuttle__eyebrow {
-    margin: 0 0 0.25rem;
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: #c9c9c4;
+  .rule {
+    width: 50px;
+    height: 1px;
+    background: var(--terracotta);
+    flex-shrink: 0;
   }
 
   .shuttle__title {
-    margin: 0 0 0.6rem;
-    font-size: clamp(2.2rem, 5vw, 3.6rem);
-    font-weight: 900;
-    line-height: 1.05;
+    font-family: var(--font-display);
+    font-weight: normal;
+    font-size: clamp(2.2rem, 3.5vw, 3rem);
+    color: var(--wine);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
   }
 
-  .shuttle__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.2rem 0.7rem;
-    margin: 0;
-    font-size: clamp(1.05rem, 1.8vw, 1.4rem);
+  .shuttle__intro {
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto var(--space-lg);
+    font-family: var(--font-body);
+    font-size: clamp(1.15rem, 1.6vw, 1.3rem);
+    color: var(--wine);
+    line-height: 1.7;
   }
 
-  .shuttle__sep {
-    color: #9a9a94;
-  }
-
-  .shuttle__line {
-    padding: 2.25rem 2.75rem;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .shuttle__line-head {
-    display: flex;
-    align-items: center;
-    gap: 1.4rem;
-    margin-bottom: 1.75rem;
-  }
-
-  .shuttle__badge {
+  .shuttle__grid {
     display: grid;
-    place-items: center;
-    flex: none;
-    width: 3.9rem;
-    height: 3.9rem;
-    border-radius: 50%;
-    background: var(--line-color);
-    color: var(--paper);
-    font-size: 2rem;
-    font-weight: 900;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-md);
   }
 
-  .shuttle__line-title {
-    margin: 0;
-    font-size: clamp(1.6rem, 3vw, 2.3rem);
-    font-weight: 700;
-    line-height: 1.15;
-  }
-
-  .shuttle__line-sub {
-    margin: 0.2rem 0 0;
-    font-size: clamp(1rem, 1.6vw, 1.3rem);
-    color: var(--muted);
-  }
-
-  /* Horizontal transit-map track */
-  .shuttle__stops {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(var(--stops), 1fr);
-    gap: 1rem;
-    margin: 0;
-    padding: 0 0.6rem;
-    list-style: none;
-  }
-
-  .shuttle__stops::before {
-    content: '';
-    position: absolute;
-    top: calc((var(--dot) - var(--track)) / 2);
-    left: calc(0.6rem + var(--dot) / 2);
-    right: calc(0.6rem + var(--dot) / 2);
-    height: var(--track);
-    background: var(--line-color);
-  }
-
-  .shuttle__stop {
-    position: relative;
+  .shuttle-card {
+    border: 1px solid var(--sage);
+    padding: var(--space-md) var(--space-sm);
+    text-align: center;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
+    transition: transform 0.3s ease, border-color 0.3s ease;
   }
 
-  .shuttle__stop:first-child {
-    align-items: flex-start;
-    text-align: left;
+  .shuttle-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--terracotta);
   }
 
-  .shuttle__stop:last-child {
-    align-items: flex-end;
-    text-align: right;
-  }
-
-  .shuttle__dot {
-    width: var(--dot);
-    height: var(--dot);
-    margin-bottom: 1rem;
-    border: 8px solid var(--ink);
-    border-radius: 50%;
-    background: var(--paper);
-  }
-
-  .shuttle__stop-name {
-    max-width: 15ch;
-    font-size: clamp(1.1rem, 2vw, 1.55rem);
-    font-weight: 700;
-    line-height: 1.2;
-  }
-
-  .shuttle__time {
-    margin-top: 0.6rem;
-    font-size: clamp(1.4rem, 2.8vw, 2.1rem);
-    font-weight: 700;
-    color: var(--muted);
-  }
-
-  .shuttle__time--primary {
-    font-size: clamp(1.7rem, 3.4vw, 2.6rem);
-    color: var(--ink);
-  }
-
-  .shuttle__note {
-    font-size: clamp(0.95rem, 1.4vw, 1.2rem);
-    color: var(--muted);
-  }
-
-  .shuttle__runs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.25rem;
-    margin: 2rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .shuttle__run {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
-    padding: 1rem 1.5rem;
-    border: 3px solid var(--ink);
-    border-radius: 8px;
-    background: var(--paper);
-  }
-
-  .shuttle__run--last {
-    background: var(--ink);
-    color: var(--paper);
-  }
-
-  .shuttle__run-time {
-    font-size: clamp(1.7rem, 3.4vw, 2.6rem);
-    font-weight: 900;
-  }
-
-  .shuttle__run-note {
-    font-size: clamp(1rem, 1.6vw, 1.3rem);
-  }
-
-  .shuttle__footer {
-    padding: 1.4rem 2.75rem 1.6rem;
-    background: #efefeb;
-    border-top: 2px solid var(--ink);
-    font-size: clamp(1.05rem, 1.6vw, 1.3rem);
-    line-height: 1.6;
-  }
-
-  .shuttle__footer p {
-    margin: 0;
-  }
-
-  .shuttle__tag {
-    display: inline-block;
-    margin-right: 0.5rem;
-    padding: 0.15rem 0.7rem;
-    border-radius: 3px;
-    background: var(--signal);
-    font-size: 0.85em;
-    font-weight: 900;
-    letter-spacing: 0.12em;
+  .shuttle-card__name {
+    font-family: var(--font-display);
+    font-weight: normal;
+    font-size: clamp(1.6rem, 2.5vw, 2rem);
+    color: var(--wine);
+    margin-bottom: var(--space-xs);
+    line-height: 1.3;
     text-transform: uppercase;
   }
 
-  .shuttle__addresses {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 0.6rem;
-    margin-top: 0.4rem !important;
+  .shuttle-card__subtitle {
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 1.2vw, 1.1rem);
+    color: var(--sage);
+    font-style: italic;
+    margin-bottom: var(--space-sm);
   }
 
-  /* Mobile: rotate the track to run top-to-bottom */
-  @media (max-width: 640px) {
+  .shuttle-card__divider {
+    width: 30px;
+    height: 1px;
+    background: var(--terracotta);
+    margin: 0 auto var(--space-sm);
+    opacity: 0.4;
+  }
+
+  .shuttle-card__stops {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .shuttle-card__stop {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-body);
+    color: var(--wine);
+    line-height: 1.4;
+  }
+
+  .shuttle-card__time {
+    font-size: clamp(1.3rem, 1.8vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .shuttle-card__place {
+    font-size: clamp(1.05rem, 1.3vw, 1.15rem);
+    font-style: italic;
+  }
+
+  .shuttle-card__stop-note {
+    font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+    color: var(--sage);
+  }
+
+  .shuttle-card__note {
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 1.2vw, 1.1rem);
+    font-style: italic;
+    color: var(--sage);
+    margin-top: auto;
+    padding-top: var(--space-sm);
+    line-height: 1.5;
+  }
+
+  .shuttle__addresses {
+    text-align: center;
+    max-width: 800px;
+    margin: var(--space-md) auto 0;
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 1.2vw, 1.1rem);
+    font-style: italic;
+    color: var(--sage);
+    line-height: 1.6;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .shuttle-card {
+      animation: shuttleFadeIn 0.6s ease-out var(--delay) both;
+    }
+  }
+
+  @keyframes shuttleFadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 900px) {
+    .shuttle__grid {
+      grid-template-columns: 1fr;
+      max-width: 480px;
+      margin: 0 auto;
+      gap: var(--space-sm);
+    }
+  }
+
+  @media (max-width: 768px) {
     .shuttle {
-      --dot: 34px;
-      --track: 10px;
-      width: calc(100% - 2 * var(--space-sm));
-      margin-top: var(--space-sm);
+      padding: var(--space-md) var(--space-sm);
     }
 
-    .shuttle__header,
-    .shuttle__line,
-    .shuttle__footer {
-      padding-left: 1.25rem;
-      padding-right: 1.25rem;
+    .shuttle__intro {
+      margin-bottom: var(--space-md);
     }
 
-    .shuttle__badge {
-      width: 3rem;
-      height: 3rem;
-      font-size: 1.5rem;
+    .shuttle__header {
+      gap: var(--space-xs);
     }
 
-    .shuttle__line-head {
-      gap: 1rem;
-    }
-
-    .shuttle__stops {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-      padding: 0;
-    }
-
-    .shuttle__stops::before {
-      top: calc(var(--dot) / 2);
-      bottom: calc(var(--dot) / 2);
-      left: calc((var(--dot) - var(--track)) / 2);
-      right: auto;
-      width: var(--track);
-      height: auto;
-    }
-
-    .shuttle__stop,
-    .shuttle__stop:first-child,
-    .shuttle__stop:last-child {
-      display: grid;
-      grid-template-columns: var(--dot) 1fr;
-      column-gap: 1rem;
-      align-items: start;
-      text-align: left;
-    }
-
-    .shuttle__dot {
-      grid-row: 1 / span 3;
-      margin: 0;
-      border-width: 6px;
-    }
-
-    .shuttle__stop-name {
-      max-width: none;
-      padding-top: 0.2rem;
-    }
-
-    .shuttle__stop > :not(.shuttle__dot) {
-      grid-column: 2;
-    }
-
-    .shuttle__time {
-      margin-top: 0.2rem;
-    }
-
-    .shuttle__runs {
-      grid-template-columns: 1fr;
-      gap: 0.8rem;
+    .rule {
+      width: 24px;
     }
   }
 </style>
