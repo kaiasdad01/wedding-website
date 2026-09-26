@@ -1,0 +1,111 @@
+---
+const address = '2209 Central Ave, Boulder, CO 80301';
+const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+---
+<section class="today" aria-labelledby="today-title">
+  <div class="today__card">
+    <p class="today__eyebrow">Today &middot; Saturday, 1:00pm — 4:00pm</p>
+    <h2 class="today__title" id="today-title">One More Round</h2>
+    <p class="today__venue">Wild Provisions Beer Project &middot; Boulder</p>
+    <a
+      class="today__address"
+      href={mapsUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Address: ${address} (opens in Google Maps)`}
+    >
+      2209 Central Ave
+    </a>
+    <div class="today__divider"></div>
+    <p class="today__notice">No shuttles for this event!</p>
+    <p class="today__copy">We recommend using Uber or Lyft, they are widely available.</p>
+  </div>
+</section>
+
+<style>
+  .today {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: var(--space-md) var(--space-md) var(--space-sm);
+  }
+
+  .today__card {
+    border: 1px solid var(--sage);
+    outline: 1px solid var(--sage);
+    outline-offset: 6px;
+    padding: var(--space-md) var(--space-sm);
+    text-align: center;
+  }
+
+  .today__eyebrow {
+    margin-bottom: var(--space-xs);
+    font-family: var(--font-body);
+    font-size: clamp(1.05rem, 1.4vw, 1.15rem);
+    font-style: italic;
+    color: var(--sage);
+    letter-spacing: 0.03em;
+  }
+
+  .today__title {
+    margin-bottom: var(--space-xs);
+    font-family: var(--font-display);
+    font-weight: normal;
+    font-size: clamp(2.2rem, 4vw, 3rem);
+    line-height: 1.2;
+    color: var(--wine);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .today__venue {
+    font-family: var(--font-body);
+    font-size: clamp(1.15rem, 1.6vw, 1.3rem);
+    font-style: italic;
+    color: var(--wine);
+  }
+
+  .today__address {
+    display: inline-block;
+    margin-top: 0.2em;
+    font-family: var(--font-body);
+    font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+    color: var(--wine);
+    text-decoration: none;
+  }
+
+  .today__address:hover,
+  .today__address:focus-visible {
+    color: var(--terracotta);
+    text-decoration: underline;
+  }
+
+  .today__divider {
+    width: 30px;
+    height: 1px;
+    margin: var(--space-sm) auto;
+    background: var(--terracotta);
+    opacity: 0.4;
+  }
+
+  .today__notice {
+    margin-bottom: 0.25rem;
+    font-family: var(--font-body);
+    font-size: clamp(1.25rem, 1.8vw, 1.45rem);
+    font-weight: 600;
+    color: var(--wine);
+  }
+
+  .today__copy {
+    font-family: var(--font-body);
+    font-size: clamp(1.1rem, 1.4vw, 1.2rem);
+    font-style: italic;
+    color: var(--sage);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 768px) {
+    .today {
+      padding: var(--space-md) var(--space-sm) var(--space-xs);
+    }
+  }
+</style>
