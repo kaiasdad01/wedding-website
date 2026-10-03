@@ -24,6 +24,7 @@ export interface RecapGuest {
 
 export interface RecapLinks {
   edit: string;
+  itinerary: string;
   logo: string;
   stay: string;
   boulder: string;
@@ -163,6 +164,7 @@ export function renderConfirmationEmail(model: RecapModel): {
   const tripFooter = model.attendingReception
     ? `<p style="text-align:center;font-size:14px;color:#7A8F7A;margin:18px 0 0;">
             ${escapeHtml(emailCopy.footerPrompt)}
+            <a href="${escapeHtml(model.links.itinerary)}" style="color:#6e1f2a;font-weight:bold;">${escapeHtml(emailCopy.footerItinerary)}</a> ·
             <a href="${escapeHtml(model.links.stay)}" style="color:#6e1f2a;">${escapeHtml(emailCopy.footerStay)}</a> ·
             <a href="${escapeHtml(model.links.hotel)}" style="color:#6e1f2a;">${escapeHtml(emailCopy.footerHotel)}</a> ·
             <a href="${escapeHtml(model.links.boulder)}" style="color:#6e1f2a;">${escapeHtml(emailCopy.footerBoulder)}</a>
@@ -219,7 +221,7 @@ export function renderConfirmationEmail(model: RecapModel): {
     `${emailCopy.editButton}: ${model.links.edit}`,
     contactLine,
     model.attendingReception
-      ? `${emailCopy.footerPrompt} ${emailCopy.footerStay}: ${model.links.stay} · ${emailCopy.footerHotel}: ${model.links.hotel} · ${emailCopy.footerBoulder}: ${model.links.boulder}`
+      ? `${emailCopy.footerPrompt} ${emailCopy.footerItinerary}: ${model.links.itinerary} · ${emailCopy.footerStay}: ${model.links.stay} · ${emailCopy.footerHotel}: ${model.links.hotel} · ${emailCopy.footerBoulder}: ${model.links.boulder}`
       : '',
   ].filter((line) => line !== '');
 

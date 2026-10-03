@@ -53,6 +53,7 @@ function buildLinks(origin: string, token: string): RecapLinks {
   const logoPath = typeof jmStamp === 'string' ? jmStamp : jmStamp.src;
   return {
     edit: `${base}/rsvp?token=${encodeURIComponent(token)}`,
+    itinerary: `${base}/itinerary?token=${encodeURIComponent(token)}`,
     logo: new URL(logoPath, base).href,
     stay: `${base}/stay`,
     boulder: `${base}/boulder`,
@@ -159,7 +160,11 @@ export const POST: APIRoute = async ({ request }) => {
       console.info(`[rsvp-submit] confirmation email not sent (${email.reason ?? 'unknown'})`);
     }
 
-    return jsonResponse({ ok: true, emailSent: email.sent });
+    return jsonResponse({
+      ok: true,
+      emailSent: email.sent,
+      itineraryUrl: `/itinerary?token=${encodeURIComponent(token)}`,
+    });
   } catch (error) {
     if (error instanceof AirtableConfigError) {
       console.warn(`[rsvp-submit] ${error.message}`);

@@ -1,0 +1,172 @@
+<section class="itinerary-lookup" aria-labelledby="lookup-heading">
+  <div>
+    <p class="itinerary-lookup__eyebrow">Make it yours</p>
+    <h2 id="lookup-heading">See only your plans</h2>
+    <p>Enter a name from your invitation and we’ll turn the full weekend into your party’s itinerary.</p>
+  </div>
+  <form id="itinerary-lookup-form" class="itinerary-lookup__form">
+    <label for="itinerary-name">Name on your invitation</label>
+    <div class="itinerary-lookup__controls">
+      <input
+        id="itinerary-name"
+        name="name"
+        type="text"
+        autocomplete="name"
+        placeholder="e.g. Kaia Dwyfilippo"
+        required
+        aria-describedby="itinerary-lookup-status"
+      />
+      <button type="submit">Find my weekend</button>
+    </div>
+    <div id="itinerary-lookup-status" class="itinerary-lookup__status" aria-live="polite">
+      <p>We’ll only show details for the invitation you confirm.</p>
+    </div>
+  </form>
+</section>
+
+<style>
+  .itinerary-lookup {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(340px, 1.15fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+    max-width: 1040px;
+    margin: -2.2rem auto 0;
+    padding: clamp(1.6rem, 4vw, 2.7rem);
+    background: #fffcf5;
+    border: 1px solid color-mix(in srgb, var(--sage) 55%, var(--cream));
+    box-shadow: 0 16px 42px color-mix(in srgb, var(--wine) 8%, transparent);
+  }
+
+  .itinerary-lookup__eyebrow {
+    margin: 0 0 0.4rem;
+    color: var(--terracotta);
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.85rem, 3vw, 2.6rem);
+    font-weight: normal;
+    line-height: 1.1;
+    color: var(--wine);
+  }
+
+  .itinerary-lookup > div > p:last-child {
+    margin: 0.65rem 0 0;
+    font-size: 1.08rem;
+    line-height: 1.55;
+    color: var(--wine);
+  }
+
+  .itinerary-lookup__form label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--wine);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .itinerary-lookup__controls {
+    display: flex;
+  }
+
+  .itinerary-lookup input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--sage);
+    border-right: 0;
+    border-radius: 0;
+    background: var(--cream);
+    color: var(--wine);
+    font: inherit;
+    font-size: 1rem;
+  }
+
+  .itinerary-lookup button {
+    flex: none;
+    min-height: 48px;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--wine);
+    border-radius: 0;
+    background: var(--wine);
+    color: var(--cream);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .itinerary-lookup button:hover {
+    background: #2a1a1d;
+  }
+
+  .itinerary-lookup input:focus-visible,
+  .itinerary-lookup button:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: 2px solid var(--terracotta);
+    outline-offset: 2px;
+  }
+
+  .itinerary-lookup button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+  }
+
+  .itinerary-lookup__status {
+    margin-top: 0.65rem;
+    color: var(--sage);
+    font-size: 0.92rem;
+  }
+
+  .itinerary-lookup__status :global(p) {
+    margin: 0;
+  }
+
+  .itinerary-lookup__status :global(.lookup-matches) {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.7rem;
+  }
+
+  .itinerary-lookup__status :global(.lookup-match) {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--sage) 55%, var(--cream));
+    background: transparent;
+    color: var(--wine);
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
+  }
+
+  @media (max-width: 760px) {
+    .itinerary-lookup {
+      grid-template-columns: 1fr;
+      margin-top: -1.2rem;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .itinerary-lookup__controls {
+      display: grid;
+    }
+
+    .itinerary-lookup input {
+      border-right: 1px solid var(--sage);
+      border-bottom: 0;
+    }
+  }
+</style>

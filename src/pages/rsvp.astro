@@ -116,6 +116,7 @@ import PaperTexture from '../components/PaperTexture.astro';
   let eventIdx = 0;
   let lastParties: LookupParty[] = [];
   let submitted = false;
+  let itineraryUrl: string | null = null;
 
   const CHECK =
     '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>';
@@ -596,6 +597,11 @@ import PaperTexture from '../components/PaperTexture.astro';
 
   function renderDone(): string {
     if (!party || !state) return '';
+    const itinerary = itineraryUrl
+      ? `<div class="done-itinerary">
+          <a class="btn btn-primary" href="${escapeHtml(itineraryUrl)}">${escapeHtml(copy.done.itinerary)} →</a>
+        </div>`
+      : '';
     return `
       <div class="step-anim">
         <div class="centered">
@@ -609,6 +615,7 @@ import PaperTexture from '../components/PaperTexture.astro';
         <p class="hint center">${fill(copy.done.confirmation, { email: `<strong>${escapeHtml(state.email)}</strong>` })}</p>
         <p class="deadline">${fill(copy.done.deadline, { deadline: escapeHtml(rsvpDeadline) })}</p>
 
+        ${itinerary}
         ${navMarkup({ next: { action: 'edit-again', label: copy.done.update }, center: true })}
       </div>
     `;
@@ -695,10 +702,15 @@ import PaperTexture from '../components/PaperTexture.astro';
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(buildSubmissionBody()),
       });
-      const data = (await response.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
+      const data = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        message?: string;
+        itineraryUrl?: string;
+      } | null;
 
       if (response.ok && data?.ok) {
         submitted = true;
+        itineraryUrl = data.itineraryUrl ?? null;
         if (party) party.submitted = true;
         render();
         return;
@@ -766,6 +778,7 @@ import PaperTexture from '../components/PaperTexture.astro';
       party = data.party;
       state = buildStateFromSelections(data.party, data.selections);
       eventIdx = clampEventIdx(data.party.invitedEvents.length - 1);
+      itineraryUrl = `/itinerary?token=${encodeURIComponent(token)}`;
       submitted = false;
       showWizard(true);
       render();
@@ -1521,6 +1534,14 @@ import PaperTexture from '../components/PaperTexture.astro';
     color: var(--sage);
     margin-top: 18px;
     text-align: center;
+  }
+  .rsvp-stage .done-itinerary {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+  }
+  .rsvp-stage .done-itinerary a {
+    text-decoration: none;
   }
   .rsvp-stage .decline-note {
     font-family: var(--font-body);

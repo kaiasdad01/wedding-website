@@ -97,6 +97,7 @@ export const rsvpCopy = {
     confirmation: 'A confirmation is on its way to {email}.', // {email} = address they entered
     deadline:
       'Need to change something? Just come back to this page —<br />anytime before {deadline}.', // {deadline} = RSVP deadline from site.ts
+    itinerary: 'Open your personalized weekend',
     update: 'Update our RSVP',
   },
 
@@ -127,6 +128,7 @@ export const rsvpCopy = {
     footerStay: 'Where to stay',
     footerHotel: 'Hotel block',
     footerBoulder: 'Around Boulder',
+    footerItinerary: 'Your itinerary',
   },
 } as const;
 

@@ -1,0 +1,123 @@
+---
+import type { TravelMoment } from '../data/travel';
+
+interface Props {
+  moment: TravelMoment;
+  compact?: boolean;
+}
+
+const { moment, compact = false } = Astro.props;
+---
+
+<aside class:list={['travel-moment', { 'travel-moment--compact': compact }]} aria-labelledby={`travel-${moment.id}`}>
+  <div class="travel-moment__mark" aria-hidden="true">↗</div>
+  <div>
+    <div class="travel-moment__topline">
+      <p>{moment.eyebrow}</p>
+      {moment.pending && <span>Details coming soon</span>}
+    </div>
+    <h3 id={`travel-${moment.id}`}>{moment.title}</h3>
+    <p class="travel-moment__body">{moment.body}</p>
+    <p class="travel-moment__meta">{moment.meta}</p>
+    {
+      moment.action && (
+        <a href={moment.action.href} target="_blank" rel="noopener">
+          {moment.action.label} <span aria-hidden="true">↗</span>
+        </a>
+      )
+    }
+  </div>
+</aside>
+
+<style>
+  .travel-moment {
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 1.2rem;
+    padding: clamp(1.4rem, 4vw, 2.3rem);
+    background: color-mix(in srgb, var(--blue) 52%, var(--cream));
+    border: 1px solid color-mix(in srgb, var(--sage) 36%, var(--cream));
+  }
+
+  .travel-moment--compact {
+    background: color-mix(in srgb, var(--terracotta) 10%, var(--cream));
+  }
+
+  .travel-moment__mark {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border: 1px solid var(--sage);
+    border-radius: 50%;
+    color: var(--wine);
+    font-size: 1.15rem;
+  }
+
+  .travel-moment__topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .travel-moment__topline p,
+  .travel-moment__topline span,
+  .travel-moment__meta {
+    margin: 0;
+    font-size: 0.76rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .travel-moment__topline p,
+  .travel-moment__meta {
+    color: var(--sage);
+  }
+
+  .travel-moment__topline span {
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--terracotta);
+    color: var(--wine);
+  }
+
+  h3 {
+    margin: 0.35rem 0 0.55rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.4vw, 2rem);
+    font-weight: normal;
+    color: var(--wine);
+  }
+
+  .travel-moment__body {
+    max-width: 660px;
+    margin: 0 0 0.8rem;
+    font-size: 1.06rem;
+    line-height: 1.55;
+    color: var(--wine);
+  }
+
+  .travel-moment a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    margin-top: 0.75rem;
+    color: var(--wine);
+    font-size: 0.82rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    text-underline-offset: 0.3rem;
+  }
+
+  @media (max-width: 540px) {
+    .travel-moment {
+      grid-template-columns: 1fr;
+    }
+
+    .travel-moment__topline {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+  }
+</style>
